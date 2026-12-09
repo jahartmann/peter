@@ -1,0 +1,37 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Peter lokale Prüfdaten
+.peter/
+*.log
+
+# Secrets & lokale Umgebungsvariablen
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*credentials*
+
+# Lokale KI-Anweisungen & Agent-Konfigurationen (bleiben privat)
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+*.local.md
+.agents/
+.claude/
+.gemini/
+.codex/
+.cursor/
+.cursorrules
+.windsurf/

@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peter · __PETER_APP_TITLE__</title>
+  <style>
+    :root {
+      --bg: #f4f4f6;
+      --surface: #ffffff;
+      --surface-head: #fafafa;
+      --surface-2: #f1f1f4;
+      --border: #e4e4e7;
+      --border-strong: #d0d0d6;
+      --text: #09090b;
+      --text-secondary: #3f3f46;
+      --muted: #71717a;
+      --accent: #dc2626;
+      --accent-bg: rgba(220, 38, 38, 0.08);
+      --accent-border: rgba(220, 38, 38, 0.28);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.09);
+      --amber-border: rgba(217, 119, 6, 0.28);
+      --indigo: #4f46e5;
+      --indigo-bg: rgba(79, 70, 229, 0.08);
+      --indigo-border: rgba(79, 70, 229, 0.26);
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.09);
+      --green-border: rgba(22, 163, 74, 0.28);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #09090b;
+      --surface: #111115;
+      --surface-head: #15151a;
+      --surface-2: #1a1a21;
+      --border: #26262f;
+      --border-strong: #383846;
+      --text: #fafafa;
+      --text-secondary: #d4d4d8;
+      --muted: #8e8e9a;
+      --accent: #f43f5e;
+      --accent-bg: rgba(244, 63, 94, 0.11);
+      --accent-border: rgba(244, 63, 94, 0.34);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.11);
+      --amber-border: rgba(245, 158, 11, 0.34);
+      --indigo: #818cf8;
+      --indigo-bg: rgba(129, 140, 248, 0.11);
+      --indigo-border: rgba(129, 140, 248, 0.34);
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.11);
+      --green-border: rgba(34, 197, 94, 0.34);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 276px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 18px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .brand-left:hover .brand-mark { transform: rotate(-8deg) scale(1.05); border-color: var(--accent); }
+    .brand-name { font-weight: 700; font-size: 14px; letter-spacing: 0.05em; }
+    .brand-sub { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .status-left { display: flex; align-items: center; gap: 7px; }
+    .dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .dot-live { background: var(--green); animation: pulse 2.2s infinite; }
+    .dot-idle { background: var(--muted); }
+    .dot-red { background: var(--accent); }
+    .dot-amber { background: var(--amber); }
+    .dot-green { background: var(--green); }
+    .dot-indigo { background: var(--indigo); }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes resolvedFlash {
+      0% { background: var(--green-bg); border-color: var(--green); }
+      100% { background: var(--surface); border-color: var(--border); }
+    }
+
+    /* Readiness Telemetry Card */
+    .telemetry-card {
+      background: var(--surface-head);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px;
+    }
+    .telemetry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 7px;
+    }
+    .telemetry-lbl { font-size: 10.5px; font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .telemetry-val { font-size: 22px; font-weight: 800; font-family: var(--mono); letter-spacing: -0.03em; }
+    .bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 11px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .kpi-mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .kpi-mini strong { display: block; font-size: 14px; color: var(--text); line-height: 1.2; }
+    .kpi-mini.has-blocker { border-color: var(--accent-border); background: var(--accent-bg); }
+    .kpi-mini.has-blocker strong { color: var(--accent); }
+    .kpi-mini.has-unrund { border-color: var(--amber-border); }
+    .kpi-mini.has-unrund strong { color: var(--amber); }
+
+    /* Report Selector Dropdown in Sidebar */
+    .report-picker-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .picker-lbl { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 0 2px; }
+    .report-select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: var(--sans);
+      cursor: pointer;
+    }
+
+    /* Nav */
+    .nav { display: flex; flex-direction: column; gap: 3px; }
+    .nav-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .nav-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .nav-count.alert { color: var(--accent); border-color: var(--accent-border); background: var(--accent-bg); font-weight: 700; }
+    .nav-count.warn { color: var(--amber); border-color: var(--amber-border); background: var(--amber-bg); }
+
+    /* Docked CLI Control Module in Sidebar */
+    .cmd-module {
+      margin-top: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-head);
+      overflow: hidden;
+    }
+    .cmd-module-head {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cmd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .cmd-row:last-child { border-bottom: none; }
+    .cmd-row:hover { background: var(--surface-2); }
+    .cmd-row code { font-family: var(--mono); color: var(--text); font-weight: 600; font-size: 11px; }
+    .cmd-row span { color: var(--muted); font-size: 11px; }
+
+    /* Main Stage */
+    .main {
+      padding: 22px 36px 64px;
+      max-width: 1060px;
+      width: 100%;
+    }
+
+    /* Historical Archive Banner */
+    .archive-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--indigo-bg);
+      border: 1px solid var(--indigo-border);
+      color: var(--indigo);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+    .archive-banner.visible { display: flex; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .app-title-wrap h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .app-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 4px;
+    }
+
+    /* Badges with clear semantic differentiation */
+    .badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge-red { background: var(--accent-bg); border-color: var(--accent-border); color: var(--accent); }
+    .badge-amber { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .badge-green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .badge-indigo { background: var(--indigo-bg); border-color: var(--indigo-border); color: var(--indigo); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.12s ease;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .btn-accent { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+    .btn-accent:hover { opacity: 0.9; background: var(--text); color: var(--bg); }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; box-shadow: none; }
+
+    /* Pipeline Stepper & Spider-Sense HUD Bar */
+    .hud-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 15px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .step-pill {
+      padding: 3px 9px;
+      border-radius: 6px;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+    .step-pill.done { color: var(--green); }
+    .step-pill.current {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 700;
+    }
+    .step-arrow { color: var(--border-strong); font-size: 11px; }
+    .spider-sense {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    /* Pizza Banner */
+    .pizza-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--green-border);
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 600;
+      font-size: 13.5px;
+      margin-bottom: 18px;
+    }
+    .pizza-bar.visible { display: flex; animation: fadeSlide 0.25s ease; }
+
+    .view { display: none; animation: fadeSlide 0.18s ease; }
+    .view.active { display: block; }
+
+    /* Elevated Panels with Distinct Header Strip */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-head {
+      background: var(--surface-head);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .panel-title {
+      font-size: 11.5px;
+      font-family: var(--mono);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-body { padding: 16px 18px; }
+
+    /* Steckbrief Grid */
+    .brief-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+    .brief-cell {
+      background: var(--surface-head);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+    }
+    .kv-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+    .kv-val { font-size: 14px; font-weight: 500; color: var(--text); }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Scorecard (Einschätzungsbogen) */
+    .verdict-box {
+      background: var(--surface-head);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--indigo);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 14px;
+      line-height: 1.55;
+    }
+    .scorecard-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .sc-tile {
+      background: var(--surface-head);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+    }
+    .sc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 6px;
+    }
+    .sc-label { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .sc-val { font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+    .sc-bars {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      margin-bottom: 7px;
+    }
+    .sc-seg {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+    }
+    .sc-note { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    /* Feature Table */
+    .feat-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .feat-table th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0 10px 10px 0;
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .feat-table td {
+      padding: 11px 10px 11px 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .feat-table tr:last-child td { border-bottom: none; }
+
+    /* Filters */
+    .filter-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--surface-2); color: var(--text); font-weight: 600; }
+
+    .search {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      min-width: 220px;
+    }
+    .search:focus { outline: none; border-color: var(--border-strong); }
+
+    /* Grouped Section Dividers in Checklist */
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 9px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .group-header:first-child { margin-top: 0; }
+
+    /* Audit Cards with Distinct Left Severity Spine */
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .row-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, opacity 0.2s ease;
+    }
+    .row-card.sev-blocker { border-left-color: var(--accent); }
+    .row-card.sev-unrund { border-left-color: var(--amber); }
+    .row-card.sev-drift { border-left-color: var(--indigo); }
+    .row-card.sev-later { border-left-color: var(--green); }
+    .row-card:hover { border-color: var(--border-strong); }
+    .row-card.sev-blocker:hover { border-left-color: var(--accent); }
+    .row-card.sev-unrund:hover { border-left-color: var(--amber); }
+    .row-card.is-done { opacity: 0.50; border-left-color: var(--green) !important; }
+    .row-card.is-done .row-title { text-decoration: line-through; }
+    .row-card.flash { animation: resolvedFlash 1.6s ease; }
+
+    .row-top { display: flex; gap: 12px; align-items: flex-start; }
+    .chk {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .row-body { flex: 1; min-width: 0; }
+    .row-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+    .code-id {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .row-title { font-weight: 600; font-size: 14.5px; color: var(--text); }
+    .row-desc { font-size: 13px; color: var(--muted); margin: 4px 0 8px; }
+    .row-loc {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-head);
+      border: 1px solid var(--border);
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    /* Decision Control */
+    .dec-grid {
+      margin-top: 11px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .dec-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-head);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .dec-btn:hover { border-color: var(--border-strong); }
+    .dec-btn.active-finish { border-color: var(--indigo-border); background: var(--indigo-bg); }
+    .dec-btn.active-cut { border-color: var(--amber-border); background: var(--amber-bg); }
+    .dec-head { font-size: 12px; font-weight: 600; margin-bottom: 3px; display: flex; justify-content: space-between; }
+    .dec-sub { font-size: 12px; color: var(--muted); }
+
+    /* Q&A & History */
+    .q-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-head);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--sans);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .q-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .hist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .hist-row:last-child { border-bottom: none; }
+    .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+
+    /* Modal (Agent Handoff & Parker Ops Easter Egg) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 90;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; animation: fadeSlide 0.15s ease; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      max-width: 620px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .modal-body { padding: 16px 18px; }
+    .modal-pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: var(--text-secondary);
+      margin: 12px 0;
+    }
+
+    .footer-quote {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.18s ease;
+      pointer-events: none;
+      z-index: 120;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 880px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .main { padding: 18px 16px 48px; }
+      .brief-grid, .dec-grid, .export-grid, .scorecard-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff !important; color: #09090b !important; }
+      .sidebar, .actions, .filter-row, .toast, .modal-backdrop, .archive-banner { display: none !important; }
+      .shell { display: block; }
+      .main { max-width: 100%; padding: 0; }
+      .view { display: block !important; margin-bottom: 20px; }
+      .panel, .row-card { break-inside: avoid; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-left" id="brandEasterEgg" title="Parker Ops Diagnose öffnen">
+          <div class="brand-mark">🕷️</div>
+          <div>
+            <div class="brand-name">PETER</div>
+            <div class="brand-sub">RELEASE-CHECK · v1.4</div>
+          </div>
+        </div>
+        <button class="btn btn-sm" id="btnTheme" title="Darstellung wechseln">☀️</button>
+      </div>
+
+      <div class="status-strip">
+        <div class="status-left">
+          <span class="dot dot-idle" id="liveDot"></span>
+          <span id="liveText">OFFLINE-ANSICHT</span>
+        </div>
+        <span id="iterLabel">#1</span>
+      </div>
+
+      <div class="telemetry-card">
+        <div class="telemetry-top">
+          <span class="telemetry-lbl">Store-Reife</span>
+          <span class="telemetry-val" id="scoreVal">0%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+        <div class="kpi-mini-grid">
+          <div class="kpi-mini" id="boxBlocker"><strong id="kpiBlockers">0</strong>Blocker</div>
+          <div class="kpi-mini" id="boxUnrund"><strong id="kpiUnrund">0</strong>Unrund</div>
+          <div class="kpi-mini"><strong id="kpiDrift">0</strong>Abdrift</div>
+        </div>
+      </div>
+
+      <div class="report-picker-wrap">
+        <label class="picker-lbl" for="reportSelect">Bericht auswählen</label>
+        <select class="report-select" id="reportSelect"></select>
+      </div>
+
+      <nav class="nav" id="navTabs">
+        <button class="nav-btn active" data-view="overview">
+          <span>Steckbrief & Übersicht</span>
+          <span class="nav-count" id="cntOverview">0</span>
+        </button>
+        <button class="nav-btn" data-view="checklist">
+          <span>Checkliste & Triage</span>
+          <span class="nav-count alert" id="cntChecklist">0</span>
+        </button>
+        <button class="nav-btn" data-view="questions">
+          <span>Rückfragen</span>
+          <span class="nav-count" id="cntQuestions">0</span>
+        </button>
+        <button class="nav-btn" data-view="history">
+          <span>Verlauf & Exporte</span>
+          <span class="nav-count" id="cntHistory">0</span>
+        </button>
+      </nav>
+
+      <div class="cmd-module">
+        <div class="cmd-module-head">
+          <span>🎛️ Terminal</span>
+          <span>Klick kopiert</span>
+        </div>
+        <div class="cmd-row" data-copy="peter"><code>peter</code><span>Terminal-TUI</span></div>
+        <div class="cmd-row" data-copy="peter web"><code>peter web</code><span>Live-Webview</span></div>
+        <div class="cmd-row" data-copy="peter read"><code>peter read</code><span>Bericht lesen</span></div>
+        <div class="cmd-row" data-copy="peter handoff --copy"><code>peter handoff</code><span>KI-Übergabe</span></div>
+        <div class="cmd-row" data-copy="peter update"><code>peter update</code><span>Skill-Update</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="archive-banner" id="archiveBanner">
+        <span id="archiveBannerText">🕰️ Archiv-Ansicht</span>
+        <button class="btn btn-sm" id="btnExitArchive">Zurück zum aktuellen Bericht</button>
+      </div>
+
+      <header class="topbar">
+        <div class="app-title-wrap">
+          <h1>
+            <span id="appName">App</span>
+            <span class="badge badge-indigo" id="releaseTag">ERST-RELEASE</span>
+            <span class="badge" id="modeTag">CODE-CHECK</span>
+          </h1>
+          <div class="app-sub" id="appSub">Stand: -</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-accent" id="btnOpenHandoffModal">🤖 Handoff an Code-Agent</button>
+          <button class="btn" id="btnPrintPdf">📄 PDF-Dossier</button>
+          <button class="btn" id="btnExportMd">⬇️ Markdown</button>
+        </div>
+      </header>
+
+      <div class="hud-bar">
+        <div class="stepper" id="phaseStepper"></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="spider-sense" id="spiderSenseText"></div>
+          <button class="btn btn-sm" id="btnOpenGlossary" title="Was bedeuten Tingle, Bugle, Einspinnen & Co.?" style="color:var(--muted);">? Begriffe</button>
+        </div>
+      </div>
+
+      <div class="pizza-bar" id="pizzaBar">
+        <span>🍕 Pizza Time: Alle Blocker erledigt, Kern sitzt. Jetzt nichts mehr dranbauen, ab in den Store!</span>
+        <span class="badge badge-green">STORE-FREIGABE</span>
+      </div>
+
+      <!-- VIEW 1: STECKBRIEF & ÜBERSICHT -->
+      <section class="view active" id="view-overview">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">📋 01 · App-Steckbrief</h2>
+            <span class="badge" id="storesTag">Universal</span>
+          </div>
+          <div class="panel-body">
+            <div class="brief-grid">
+              <div class="brief-cell">
+                <div class="kv-label">🎯 Hauptfunktion</div>
+                <div class="kv-val" id="mainFunc">-</div>
+              </div>
+              <div class="brief-cell">
+                <div class="kv-label">👥 Zielgruppe</div>
+                <div class="kv-val" id="targetAud">-</div>
+              </div>
+            </div>
+            <div>
+              <div class="kv-label">🛠️ Erkannter Technologie-Stack</div>
+              <div class="tag-row" id="stackTags"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="scorecardPanel" style="display:none;">
+          <div class="panel-head">
+            <h2 class="panel-title">🧭 02 · Einschätzungsbogen (Substanz & Reife)</h2>
+            <span class="badge" id="readySignalBadge">Ehrlicher Check</span>
+          </div>
+          <div class="panel-body">
+            <div class="verdict-box" id="verdictBox"></div>
+            <div class="scorecard-grid" id="scorecardGrid"></div>
+          </div>
+        </div>
+
+        <div class="panel" id="updatePanel" style="display:none;">
+          <div class="panel-head">
+            <h2 class="panel-title">🔄 02 · Update-Check (Diff, Migration & Store-Notes)</h2>
+            <span class="badge badge-amber" id="migRiskTag">Migration: Prüfen</span>
+          </div>
+          <div class="panel-body">
+            <p id="updateSummary" style="margin:0 0 12px;font-size:13.5px;"></p>
+            <div class="brief-grid" style="margin-bottom:12px;">
+              <div class="brief-cell">
+                <div class="kv-label">Daten- & Schema-Migration</div>
+                <div style="font-size:13px;color:var(--text-secondary);" id="migNotes">-</div>
+              </div>
+              <div class="brief-cell">
+                <div class="kv-label">Version & Build-Nummer</div>
+                <div style="font-size:13px;" id="verBump">-</div>
+              </div>
+            </div>
+            <div id="relNotesWrap" style="display:none;padding-top:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <div class="kv-label" style="margin:0;">Entwurf · „Neu in dieser Version“ (Store-Release-Notes)</div>
+                <button class="btn btn-sm" id="btnCopyRelNotes">📋 Release-Notes kopieren</button>
+              </div>
+              <pre id="relNotesText" style="margin:0;white-space:pre-wrap;font-family:var(--mono);font-size:12px;background:var(--surface-head);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title" id="featPanelTitle">🧩 03 · Funktions-Inventar</h2>
+          </div>
+          <div class="panel-body" style="padding-top:12px;padding-bottom:8px;">
+            <table class="feat-table">
+              <thead>
+                <tr><th>Feature</th><th>Umsetzung</th><th>Konzept-Passung</th><th>Einordnung</th></tr>
+              </thead>
+              <tbody id="featTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title" id="tinglePanelTitle">⚡ 04 · Peter-Tingle (Fokus & Konzept-Treue)</h2>
+          </div>
+          <div class="panel-body">
+            <p id="conceptSummary" style="margin:0 0 12px;color:var(--muted);font-size:13.5px;"></p>
+            <div class="list" id="driftList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CHECKLISTE & TRIAGE -->
+      <section class="view" id="view-checklist">
+        <div class="filter-row">
+          <div class="seg-group" id="sevFilters">
+            <button class="seg-btn active" data-sev="all">Alle Bereiche</button>
+            <button class="seg-btn" data-sev="blocker">🔴 Blocker</button>
+            <button class="seg-btn" data-sev="unrund">🟡 Unrund</button>
+            <button class="seg-btn" data-sev="later">🟢 Parkdeck</button>
+          </div>
+          <input class="search" id="searchInput" type="search" placeholder="Suche nach ID, Datei, Feature…" />
+        </div>
+        <div id="itemsContainer"></div>
+      </section>
+
+      <!-- VIEW 3: RÜCKFRAGEN -->
+      <section class="view" id="view-questions">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">❓ Klärungsrunde vor dem Großscan</h2>
+          </div>
+          <div class="panel-body">
+            <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">
+              Peter zieht Hauptfunktion, Stack und Flows direkt aus dem Code. Nur echte Unklarheiten vor dem Tiefenscan landen hier.
+            </p>
+            <div class="list" id="questionsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: VERLAUF & EXPORTE -->
+      <section class="view" id="view-history">
+        <div class="export-grid">
+          <div class="panel" style="margin-bottom:0;">
+            <div class="panel-head"><h2 class="panel-title">🤖 Übergabe an Code-Agent</h2></div>
+            <div class="panel-body">
+              <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">
+                Strukturiertes Markdown (<code>.peter/HANDOFF.md</code>) für Claude Code, Codex, Antigravity oder Grok inkl. Live-Abhak-Befehl.
+              </p>
+              <div class="actions">
+                <button class="btn btn-accent btn-sm" id="btnOpenHandoff2">🤖 Agent wählen & kopieren</button>
+                <button class="btn btn-sm" id="btnDlHandoff">⬇️ HANDOFF.md</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel" style="margin-bottom:0;">
+            <div class="panel-head"><h2 class="panel-title">📄 Berichte für dich</h2></div>
+            <div class="panel-body">
+              <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">
+                Druckfertiges PDF-Dossier sowie Markdown-Archivierung für deine Dokumentation.
+              </p>
+              <div class="actions">
+                <button class="btn btn-sm" id="btnPrintPdf2">📑 PDF drucken / sichern</button>
+                <button class="btn btn-sm" id="btnSnapshot" style="display:none;">🗂️ Snapshot + PDF im Verlauf ablegen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">🗂️ Gespeicherte Durchläufe (Klick lädt Vorschau)</h2>
+          </div>
+          <div class="panel-body" style="padding-top:6px;padding-bottom:6px;" id="historyList"></div>
+        </div>
+      </section>
+
+      <footer class="footer-quote">
+        <span id="parkerQuote">🕸️ „Große Features bringen große Wartungspflicht.“</span>
+        <span>🕷️ Peter v1.4 · Release- & Update-Check</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- MODAL: AGENT HANDOFF -->
+  <div class="modal-backdrop" id="handoffModal">
+    <div class="modal">
+      <div class="panel-head">
+        <h3 class="panel-title">🤖 Handoff an Code-Anbieter</h3>
+        <button class="btn btn-sm" id="btnCloseHandoff">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="seg-group" id="agentTabs" style="margin-bottom:8px;">
+          <button class="seg-btn active" data-agent="claude">Claude Code</button>
+          <button class="seg-btn" data-agent="codex">OpenAI Codex</button>
+          <button class="seg-btn" data-agent="antigravity">Antigravity</button>
+          <button class="seg-btn" data-agent="grok">Grok / Chat</button>
+        </div>
+        <div class="modal-pre" id="handoffPreview"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <span style="font-size:12px;color:var(--muted);">Tipp: Im Terminal geht auch <code>peter handoff --agent claude --copy</code></span>
+          <button class="btn btn-accent" id="btnCopyModalHandoff">📋 Auftrag kopieren</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GLOSSARY (BEGRIFFE) -->
+  <div class="modal-backdrop" id="glossaryModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="panel-head">
+        <h3 class="panel-title">🕸️ Peters Begriffe kurz erklärt</h3>
+        <button class="btn btn-sm" id="btnCloseGlossary">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:13px;line-height:1.55;">
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <div><strong>🕸️ Netz-Scan:</strong> Erster Code-Durchlauf (liest Stack, Funktionen, Zielgruppe und Version aus).</div>
+          <div><strong>⚡ Peter-Tingle:</strong> Schlägt an, wenn die App vom Hauptziel abdriftet, im Kern noch zu dünn ist oder ein Store-Blocker vorliegt.</div>
+          <div><strong>📸 Bugle-Test:</strong> Echter Live-Test mit Screenshots aus Simulator oder Browser (der <em>Daily Bugle</em> will Fotos statt Behauptungen).</div>
+          <div><strong>✂️ Einspinnen:</strong> Ein halbfertiges Nebenfeature für diesen Release sauber ausblenden, statt wochenlang weiterzubauen.</div>
+          <div><strong>🚨 Mysterio-Illusion:</strong> Sieht im UI fertig aus, dahinter steckt aber nur ein <code>TODO</code>-Alert, Mock-Daten oder ein Test-Key.</div>
+          <div><strong>🕸️ Riss im Netz:</strong> Toter Button, kaputte Route oder Endlos-Spinner ohne Fehlerbehandlung.</div>
+          <div><strong>🍕 Pizza Time:</strong> 100 % Store-Freigabe (0 Blocker und 0 offene Entscheidungen).</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PARKER OPS EASTER EGG -->
+  <div class="modal-backdrop" id="easterModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="panel-head">
+        <h3 class="panel-title">🕷️ Parker Industries · Sektor Queens</h3>
+        <button class="btn btn-sm" id="btnCloseEaster">✕</button>
+      </div>
+      <div class="modal-body" style="font-family:var(--mono);font-size:12px;">
+        <pre style="margin:0 0 10px;color:var(--accent);text-align:center;">   ╱╲   ╲╲   🕷️   ╱╱   ╱╲
+  ╱  ╲___╲╲_TINGLE_╱╱___╱  ╲</pre>
+        <div id="easterStats" style="color:var(--text-secondary);line-height:1.7;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LIVE_SYNC = __PETER_LIVE_SYNC__;
+    let liveReport = __PETER_REPORT_JSON__;
+    let historyEntries = __PETER_HISTORY_JSON__;
+    let viewingArchiveId = null; // null = current liveReport
+    let selectedAgent = "claude";
+    let lastMtime = 0;
+    let activeView = "overview";
+    let activeSev = "all";
+    let searchQuery = "";
+    let recentlyResolved = new Set();
+
+    const QUOTES = [
+      "🕸️ „Große Features bringen große Wartungspflicht.“",
+      "📸 „J. Jonah Jameson will keine Ausreden, er will Screenshots.“",
+      "🧪 „Parker-Regel #1: Erst die Schema-Migration testen, dann schwingen.“",
+      "🚨 „Web-Fluid-Druck: 100 %. Keine offenen Mysterio-TODOs im Release.“"
+    ];
+
+    const STORAGE_KEY = "peter_v13_" + (liveReport.meta?.app_name || "app");
+    if (!LIVE_SYNC) {
+      try {
+        const cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if ((parsed.meta?.updated_at || "") >= (liveReport.meta?.updated_at || "")) liveReport = parsed;
+        }
+      } catch (_) {}
+    }
+
+    function activeReport() {
+      if (!viewingArchiveId) return liveReport;
+      const found = historyEntries.find(h => h.id === viewingArchiveId);
+      return found?.snapshot_report || liveReport;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.remove("show"), 2500);
+    }
+
+    function computeMetrics(r) {
+      const items = r.items || [];
+      const drifts = r.concept_check?.drift_corrections || [];
+      const qs = r.questions || [];
+      const blockers = items.filter(i => i.severity === "blocker");
+      const unrund = items.filter(i => i.severity === "unrund");
+      const openB = blockers.filter(i => i.status === "open").length;
+      const openU = unrund.filter(i => i.status === "open").length;
+      const openD = drifts.filter(d => d.status === "open").length;
+      const openQ = qs.filter(q => q.status === "open").length;
+      const totalW = blockers.length * 10 + unrund.length * 5 + drifts.length * 6;
+      const openW = openB * 10 + openU * 5 + openD * 6;
+      let score = totalW === 0 ? 100 : Math.round(((totalW - openW) / totalW) * 100);
+      if (openB > 0 && score === 100) score = 99;
+      return { score, pizzaTime: openB === 0 && openU === 0 && openD === 0, openB, openU, openD, openQ };
+    }
+
+    function spiderSense(m) {
+      if (m.pizzaTime) return "🍕 Alles rund, keine Blocker offen. Jetzt nichts mehr dranbauen, raus damit!";
+      if (m.score < 40) return `⚡ Peter-Tingle: Noch ${m.openB} Pflichtpunkte offen, bevor der Release Sinn ergibt.`;
+      if (m.score < 80) return "🕸️ Netz trägt fast: Kern steht größtenteils, noch die offenen Kanten glätten.";
+      return "🏙️ Endspurt in Queens: Nur noch Kleinigkeiten vor dem Upload.";
+    }
+
+    async function persist() {
+      if (viewingArchiveId) return;
+      liveReport.meta.updated_at = new Date().toISOString();
+      if (LIVE_SYNC) {
+        try {
+          const res = await fetch("/api/report", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(liveReport),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.mtime) lastMtime = data.mtime;
+          }
+        } catch (_) {}
+      } else {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(liveReport)); } catch (_) {}
+      }
+    }
+
+    async function pollLiveState() {
+      if (!LIVE_SYNC) return;
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (lastMtime && data.mtime && data.mtime > lastMtime) {
+          const prevOpen = new Set((liveReport.items || []).filter(i => i.status === "open").map(i => i.id));
+          const nowDone = (data.report.items || []).filter(i => i.status !== "open" && prevOpen.has(i.id)).map(i => i.id);
+          liveReport = data.report;
+          historyEntries = data.history || historyEntries;
+          if (nowDone.length) {
+            nowDone.forEach(id => recentlyResolved.add(id));
+            toast(`✅ Live abgehakt: ${nowDone.join(", ")}`);
+            setTimeout(() => recentlyResolved.clear(), 2000);
+          } else {
+            toast("🔄 Bericht live aktualisiert");
+          }
+          render();
+        }
+        lastMtime = data.mtime || lastMtime;
+      } catch (_) {}
+    }
+
+    function renderChecklistGroup(title, colorVar, list, isArchive) {
+      if (!list.length) return "";
+      const cards = list.map(({ item, idx }) => {
+        const done = item.status !== "open";
+        const flashCls = recentlyResolved.has(item.id) ? "flash" : "";
+        const sevBadge = item.severity === "blocker"
+          ? `<span class="badge badge-red">BLOCKER</span>`
+          : item.severity === "unrund"
+            ? `<span class="badge badge-amber">${item.decision === "undecided" ? "ENTSCHEIDUNG OFFEN" : (item.decision === "finish" ? "→ FERTIGBAUEN" : "→ EINSPINNEN")}</span>`
+            : `<span class="badge badge-green">v1.1+ PARKDECK</span>`;
+
+        const catMap = {
+          core_gap: ["🎯 KERN-LÜCKE", "badge-red"],
+          store: ["STORE", ""],
+          feature: ["FEATURE", ""],
+          design: ["UI / UX", ""],
+          security: ["SECURITY", "badge-red"],
+          concept: ["FOKUS", "badge-indigo"]
+        };
+        const [catTxt, catCls] = catMap[item.category] || [item.category || "FEATURE", ""];
+        const easter = item.easter_egg_tag === "mysterio_illusion" ? "🚨 Mysterio-Illusion: "
+          : item.easter_egg_tag === "web_tear" ? "🕸️ Riss im Netz: "
+          : item.easter_egg_tag === "store_gate" ? "🏪 Store-Gate: " : "";
+
+        const decHtml = !isArchive && item.severity === "unrund" && (item.option_finish || item.option_cut)
+          ? `<div class="dec-grid">
+              <button class="dec-btn ${item.decision === "finish" ? "active-finish" : ""}" onclick="setDecision(${idx}, 'finish')">
+                <div class="dec-head"><span>🛠️ [A] Fertigbauen</span><span>${item.decision === "finish" ? "✓" : ""}</span></div>
+                <div class="dec-sub">${esc(item.option_finish || "")}</div>
+              </button>
+              <button class="dec-btn ${item.decision === "cut" ? "active-cut" : ""}" onclick="setDecision(${idx}, 'cut')">
+                <div class="dec-head"><span>✂️ [B] Einspinnen</span><span>${item.decision === "cut" ? "✓" : ""}</span></div>
+                <div class="dec-sub">${esc(item.option_cut || "")}</div>
+              </button>
+            </div>`
+          : "";
+
+        return `<article class="row-card sev-${esc(item.severity)} ${done ? "is-done" : ""} ${flashCls}">
+          <div class="row-top">
+            <input class="chk" type="checkbox" ${isArchive ? "disabled" : ""} ${done ? "checked" : ""} onchange="toggleItem(${idx}, this.checked)" />
+            <div class="row-body">
+              <div class="row-meta">
+                <span class="code-id">${esc(item.id)}</span>
+                ${sevBadge}
+                <span class="badge ${catCls}">${esc(catTxt)}</span>
+                ${item.resolved_by && done ? `<span class="badge badge-green">✓ ${esc(item.resolved_by)}</span>` : ""}
+              </div>
+              <div class="row-title">${esc(easter)}${esc(item.title)}</div>
+              <div class="row-desc">${esc(item.description)}</div>
+              ${item.location ? `<div class="row-loc">📍 ${esc(item.location)}</div>` : ""}
+              ${decHtml}
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+
+      return `<div class="group-header" style="color:${colorVar}">
+        <span>${title}</span>
+        <span>${list.filter(x => x.item.status === "open").length} offen / ${list.length} gesamt</span>
+      </div><div class="list" style="margin-bottom:16px;">${cards}</div>`;
+    }
+
+    function render() {
+      const report = activeReport();
+      const isArchive = Boolean(viewingArchiveId);
+      const m = computeMetrics(report);
+      const meta = report.meta || {};
+      const profile = report.profile || {};
+
+      // Archive Banner & Report Picker
+      const archBanner = document.getElementById("archiveBanner");
+      archBanner.classList.toggle("visible", isArchive);
+      if (isArchive) {
+        const snap = historyEntries.find(h => h.id === viewingArchiveId);
+        document.getElementById("archiveBannerText").textContent = `🕰️ Archiv-Vorschau: ${snap?.label || viewingArchiveId} (Score ${m.score} %, schreibgeschützt)`;
+      }
+
+      const sel = document.getElementById("reportSelect");
+      const curScore = computeMetrics(liveReport).score;
+      const opts = [`<option value="">● Aktueller Bericht (${curScore} %)</option>`];
+      historyEntries.forEach(h => {
+        if (h.snapshot_report) {
+          opts.push(`<option value="${esc(h.id)}" ${viewingArchiveId === h.id ? "selected" : ""}>🕰️ ${esc(h.label || h.id)} (${h.score} %)</option>`);
+        }
+      });
+      sel.innerHTML = opts.join("");
+
+      // Sidebar Telemetry
+      document.getElementById("liveDot").className = LIVE_SYNC ? "dot dot-live" : "dot dot-idle";
+      document.getElementById("liveText").textContent = LIVE_SYNC ? "LIVE-WATCH · AKTIV" : "OFFLINE-ANSICHT";
+      document.getElementById("iterLabel").textContent = `Run #${meta.iteration || 1}`;
+      if (LIVE_SYNC) document.getElementById("btnSnapshot").style.display = "inline-flex";
+
+      document.getElementById("scoreVal").textContent = m.score + "%";
+      const fill = document.getElementById("barFill");
+      fill.style.width = m.score + "%";
+      fill.style.backgroundColor = m.pizzaTime ? "var(--green)" : (m.score >= 65 ? "var(--amber)" : "var(--accent)");
+      document.getElementById("kpiBlockers").textContent = m.openB;
+      document.getElementById("kpiUnrund").textContent = m.openU;
+      document.getElementById("kpiDrift").textContent = m.openD;
+      document.getElementById("boxBlocker").classList.toggle("has-blocker", m.openB > 0);
+      document.getElementById("boxUnrund").classList.toggle("has-unrund", m.openU > 0);
+
+      document.getElementById("cntOverview").textContent = m.openD;
+      const cc = document.getElementById("cntChecklist");
+      cc.textContent = m.openB + m.openU;
+      cc.className = "nav-count" + (m.openB > 0 ? " alert" : (m.openU > 0 ? " warn" : ""));
+      document.getElementById("cntQuestions").textContent = m.openQ;
+      document.getElementById("cntHistory").textContent = historyEntries.length;
+
+      // Header & Stepper
+      document.getElementById("appName").textContent = meta.app_name || "App";
+      const relTag = document.getElementById("releaseTag");
+      if (meta.release_type === "update") {
+        relTag.textContent = `🔄 UPDATE ${meta.base_version || "alt"} → ${meta.target_version || "neu"}`;
+      } else {
+        relTag.textContent = `🆕 ERST-RELEASE ${meta.target_version || "v1.0"}`;
+      }
+      const modeMap = { live_verified: ["📸 LIVE-GEPRÜFT", "badge-green"], partial_visual: ["📸 TEIL-VISUELL", "badge-amber"], code_only: ["🧪 CODE-CHECK", ""] };
+      const [mLbl, mCls] = modeMap[meta.audit_mode] || modeMap.code_only;
+      const modeEl = document.getElementById("modeTag");
+      modeEl.textContent = mLbl;
+      modeEl.className = "badge " + mCls;
+      document.getElementById("appSub").textContent = `Iteration #${meta.iteration || 1} · Zuletzt aktualisiert ${new Date(meta.updated_at || Date.now()).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`;
+
+      const phaseIdx = m.pizzaTime ? 4 : ({ scan: 1, questions: 1, drift: 2, audit: 3, report: 4 }[meta.phase] || 4);
+      const steps = [
+        ["01 🕸️ Netz-Scan", "Code-Erfassung: Stack, Funktionen, Zielgruppe & Version"],
+        ["02 ⚡ Tingle", "Prüfung auf Konzept-Abdrift, fehlende Kern-Substanz & Store-Hürden"],
+        ["03 📸 Bugle-Test", "Live-Prüfung mit echten Screenshots aus Simulator oder Browser"],
+        ["04 🗽 Store-Ready", "Alle Blocker gelöst, bereit für den Upload"]
+      ];
+      document.getElementById("phaseStepper").innerHTML = steps.map(([st, tip], i) => {
+        const n = i + 1;
+        const cls = n < phaseIdx ? "done" : (n === phaseIdx ? "current" : "");
+        const arrow = i < steps.length - 1 ? `<span class="step-arrow">──▶</span>` : "";
+        return `<span class="step-pill ${cls}" title="${esc(tip)}">${n < phaseIdx ? "✓ " : ""}${st}</span>${arrow}`;
+      }).join("");
+      document.getElementById("spiderSenseText").textContent = spiderSense(m);
+      document.getElementById("pizzaBar").classList.toggle("visible", m.pizzaTime);
+      document.getElementById("parkerQuote").textContent = QUOTES[(meta.iteration || 1) % QUOTES.length];
+
+      // Overview
+      document.getElementById("storesTag").textContent = (meta.target_stores || []).join(" · ") || "Universal";
+      document.getElementById("mainFunc").textContent = profile.main_function || "-";
+      document.getElementById("targetAud").textContent = profile.target_audience || "-";
+      document.getElementById("stackTags").innerHTML = (meta.detected_stack || []).map(s => `<span class="badge">${esc(s)}</span>`).join("") || `<span class="badge">-</span>`;
+
+      // Scorecard (Einschätzungsbogen)
+      const scPanel = document.getElementById("scorecardPanel");
+      const sc = report.scorecard;
+      if (sc && ((sc.dimensions && sc.dimensions.length) || sc.verdict)) {
+        scPanel.style.display = "block";
+        const sigMap = {
+          too_thin: ["KERN ZU DÜNN", "badge-red"],
+          needs_work: ["NOCH NICHT RUND", "badge-amber"],
+          almost_ready: ["FAST STARTKLAR", "badge-indigo"],
+          ship_now: ["JETZT RELEASEN", "badge-green"]
+        };
+        const [sigTxt, sigCls] = sigMap[sc.ready_signal] || ["EHRLICHER CHECK", ""];
+        const sigEl = document.getElementById("readySignalBadge");
+        sigEl.textContent = sigTxt;
+        sigEl.className = "badge " + sigCls;
+
+        const vb = document.getElementById("verdictBox");
+        vb.style.display = sc.verdict ? "block" : "none";
+        vb.innerHTML = sc.verdict ? `<strong>Ehrliches Fazit:</strong> ${esc(sc.verdict)}` : "";
+
+        document.getElementById("scorecardGrid").innerHTML = (sc.dimensions || []).map(d => {
+          const val = Math.max(1, Math.min(5, Number(d.score || 3)));
+          const col = val >= 4 ? "var(--green)" : (val === 3 ? "var(--amber)" : "var(--accent)");
+          const bars = [1, 2, 3, 4, 5].map(n => `<div class="sc-seg" style="${n <= val ? "background:" + col : ""}"></div>`).join("");
+          return `<div class="sc-tile">
+            <div class="sc-top">
+              <span class="sc-label">${esc(d.label)}</span>
+              <span class="sc-val" style="color:${col}">${val}/5</span>
+            </div>
+            <div class="sc-bars">${bars}</div>
+            <div class="sc-note">${esc(d.note || "")}</div>
+          </div>`;
+        }).join("");
+      } else {
+        scPanel.style.display = "none";
+      }
+
+      // Update Panel
+      const updPanel = document.getElementById("updatePanel");
+      const upd = report.update_info;
+      let secNum = 2;
+      if (sc && ((sc.dimensions && sc.dimensions.length) || sc.verdict)) {
+        secNum = 3;
+      }
+      if (meta.release_type === "update" && upd) {
+        updPanel.style.display = "block";
+        updPanel.querySelector(".panel-title").textContent = `🔄 0${secNum} · Update-Check (Diff, Migration & Store-Notes)`;
+        secNum++;
+        const riskDe = { none: "Kein Risiko", low: "Niedrig", medium: "Mittel (prüfen)", high: "Hoch (Blocker!)" };
+        document.getElementById("migRiskTag").textContent = "Migration: " + (riskDe[upd.migration_risk] || upd.migration_risk || "Kein");
+        document.getElementById("updateSummary").textContent = upd.changed_summary || "";
+        document.getElementById("migNotes").textContent = upd.migration_notes || "Keine Schema-Änderungen erkannt.";
+        document.getElementById("verBump").textContent = upd.version_bumped === true
+          ? "✓ Version & Build-Nummer wurden hochgezählt"
+          : (upd.version_bumped === false ? "⚠ Version/Build vor Upload noch hochzählen" : "Vor Upload prüfen");
+        const rnWrap = document.getElementById("relNotesWrap");
+        if (upd.release_notes_draft) {
+          rnWrap.style.display = "block";
+          document.getElementById("relNotesText").textContent = upd.release_notes_draft;
+        } else {
+          rnWrap.style.display = "none";
+        }
+      } else {
+        updPanel.style.display = "none";
+      }
+      document.getElementById("featPanelTitle").textContent = `🧩 0${secNum} · Funktions-Inventar`;
+      document.getElementById("tinglePanelTitle").textContent = `⚡ 0${secNum + 1} · Peter-Tingle (Fokus & Konzept-Treue)`;
+
+      const statusBadge = {
+        complete: ["Komplett", "badge-green"],
+        partial: ["Teilweise", "badge-amber"],
+        stub: ["Entwurf", ""],
+        cut_for_v1: ["Eingesponnen", "badge-indigo"]
+      };
+      const alignBadge = {
+        core: ["Kernfunktion", "dot-green"],
+        supporting: ["Stützend", "dot-amber"],
+        drift: ["Abdrift", "dot-red"]
+      };
+      document.getElementById("featTbody").innerHTML = (profile.other_features || []).map(f => {
+        const [sTxt, sCls] = statusBadge[f.status] || [f.status, ""];
+        const [aTxt, aDot] = alignBadge[f.alignment] || [f.alignment, "dot-idle"];
+        return `<tr>
+          <td><strong>${esc(f.name)}</strong></td>
+          <td><span class="badge ${sCls}">${esc(sTxt)}</span></td>
+          <td><span class="dot ${aDot}" style="margin-right:7px;"></span>${esc(aTxt)}</td>
+          <td style="color:var(--muted)">${esc(f.description)}</td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="4" style="color:var(--muted)">Keine Funktionen gelistet.</td></tr>`;
+
+      // Drift
+      document.getElementById("conceptSummary").textContent = report.concept_check?.summary || "";
+      const drifts = report.concept_check?.drift_corrections || [];
+      document.getElementById("driftList").innerHTML = drifts.length
+        ? drifts.map((d, idx) => `
+          <div class="row-card sev-drift ${d.status !== "open" ? "is-done" : ""}">
+            <div class="row-top">
+              <input class="chk" type="checkbox" ${isArchive ? "disabled" : ""} ${d.status !== "open" ? "checked" : ""} onchange="toggleDrift(${idx}, this.checked)" />
+              <div class="row-body">
+                <div class="row-meta"><span class="code-id">${esc(d.id)}</span><span class="badge badge-indigo">KONZEPT-DRIFT</span></div>
+                <div class="row-title">${esc(d.title)}</div>
+                <div class="row-desc">${esc(d.reason)}</div>
+                <div style="font-size:12.5px;"><strong>Kurskorrektur:</strong> ${esc(d.recommendation)}</div>
+              </div>
+            </div>
+          </div>`).join("")
+        : `<div style="color:var(--green);font-size:13px;font-weight:500;">✓ Kein Konzept-Drift erkannt – App bleibt sauber beim Kern.</div>`;
+
+      // Grouped Checklist
+      const q = searchQuery.trim().toLowerCase();
+      const indexed = (report.items || []).map((item, idx) => ({ item, idx })).filter(({ item }) => {
+        if (activeSev !== "all" && item.severity !== activeSev) return false;
+        if (!q) return true;
+        return `${item.id} ${item.title} ${item.description} ${item.category} ${item.location}`.toLowerCase().includes(q);
+      });
+
+      const gBlockers = indexed.filter(x => x.item.severity === "blocker");
+      const gUnrund = indexed.filter(x => x.item.severity === "unrund");
+      const gLater = indexed.filter(x => x.item.severity === "later");
+
+      const htmlGroups = [
+        renderChecklistGroup("🔴 Kritische Release-Blocker (Muss auf 0)", "var(--accent)", gBlockers, isArchive),
+        renderChecklistGroup("🟡 Unrund · Entscheidung ([A] Fertigbauen oder [B] Einspinnen)", "var(--amber)", gUnrund, isArchive),
+        renderChecklistGroup("🟢 Parkdeck für spätere Updates (Jetzt ignorieren)", "var(--green)", gLater, isArchive)
+      ].join("");
+
+      document.getElementById("itemsContainer").innerHTML = htmlGroups || `<div class="panel"><div class="panel-body" style="text-align:center;color:var(--muted);">Keine Einträge für diesen Filter.</div></div>`;
+
+      // Questions
+      const qs = report.questions || [];
+      document.getElementById("questionsList").innerHTML = qs.length
+        ? qs.map((qItem, idx) => `
+          <div class="row-card sev-unrund ${qItem.status === "answered" ? "is-done" : ""}">
+            <div class="row-meta">
+              <span class="code-id">${esc(qItem.id)}</span>
+              <span class="badge ${qItem.status === "open" ? "badge-amber" : "badge-green"}">${qItem.status === "open" ? "OFFEN" : "BEANTWORTET"}</span>
+            </div>
+            <div class="row-title">${esc(qItem.question)}</div>
+            ${qItem.context ? `<div class="row-desc">${esc(qItem.context)}</div>` : ""}
+            ${!isArchive && (qItem.suggested_options || []).length ? `<div class="q-chips">${qItem.suggested_options.map(opt => `<button class="btn btn-sm" onclick="answerQuestion(${idx}, '${esc(opt).replace(/'/g, "\\'")}')">${esc(opt)}</button>`).join("")}</div>` : ""}
+            <input class="q-input" ${isArchive ? "disabled" : ""} value="${esc(qItem.answer || "")}" placeholder="Antwort eingeben + Enter…" onkeydown="if(event.key==='Enter'){answerQuestion(${idx}, this.value)}" onblur="if(this.value.trim())answerQuestion(${idx}, this.value)" />
+          </div>`).join("")
+        : `<div style="color:var(--muted);font-size:13px;">Keine offenen Rückfragen – Peter konnte alle Infos direkt aus dem Code ziehen.</div>`;
+
+      // History
+      document.getElementById("historyList").innerHTML = historyEntries.length
+        ? historyEntries.map(h => `
+          <div class="hist-row">
+            <div>
+              <strong>${esc(h.label || h.id)}</strong>
+              <div style="font-family:var(--mono);font-size:11.5px;color:var(--muted);">
+                ${new Date(h.created_at).toLocaleString("de-DE")} · Blocker: ${h.blockers_open} · Unrund: ${h.unrund_open}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:7px;">
+              <span class="badge ${h.pizza_time ? "badge-green" : ""}">${h.score} %</span>
+              ${h.snapshot_report ? `<button class="btn btn-sm" onclick="viewSnapshot('${esc(h.id)}')">📖 Ansehen</button>` : ""}
+              ${LIVE_SYNC && h.files?.md ? `<a class="btn btn-sm" href="/files/${esc(h.files.md)}" target="_blank" style="text-decoration:none;">MD</a>` : ""}
+              ${LIVE_SYNC && h.files?.pdf ? `<a class="btn btn-sm" href="/files/${esc(h.files.pdf)}" target="_blank" style="text-decoration:none;">PDF</a>` : ""}
+            </div>
+          </div>`).join("")
+        : `<div style="padding:10px 0;color:var(--muted);font-size:13px;">Noch keine Snapshots im Verlauf. Nutze <code>peter snapshot --pdf</code>.</div>`;
+    }
+
+    window.viewSnapshot = function(id) {
+      viewingArchiveId = id || null;
+      activeView = "overview";
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === "overview"));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-overview"));
+      render();
+    };
+
+    window.toggleItem = function(idx, checked) {
+      if (viewingArchiveId) return;
+      liveReport.items[idx].status = checked ? (liveReport.items[idx].decision === "cut" ? "cut_done" : "done") : "open";
+      persist();
+      render();
+    };
+    window.toggleDrift = function(idx, checked) {
+      if (viewingArchiveId) return;
+      liveReport.concept_check.drift_corrections[idx].status = checked ? "done" : "open";
+      persist();
+      render();
+    };
+    window.setDecision = function(idx, dec) {
+      if (viewingArchiveId) return;
+      liveReport.items[idx].decision = liveReport.items[idx].decision === dec ? "undecided" : dec;
+      persist();
+      render();
+    };
+    window.answerQuestion = function(idx, val) {
+      if (viewingArchiveId || !val.trim()) return;
+      liveReport.questions[idx].answer = val.trim();
+      liveReport.questions[idx].status = "answered";
+      persist();
+      render();
+      toast(`✓ Antwort für ${liveReport.questions[idx].id} gespeichert`);
+    };
+
+    function buildAgentHandoff(agent) {
+      const names = { claude: "Claude Code", codex: "OpenAI Codex", antigravity: "Google Antigravity", grok: "Grok" };
+      const r = liveReport;
+      const lines = [
+        `🕷️ Peter Release-Handoff an ${names[agent] || agent} (${r.meta?.app_name || "App"})`,
+        ""
+      ];
+      if (agent !== "grok") {
+        lines.push(`Lies bitte .peter/HANDOFF.md für den vollen Kontext und hake jeden erledigten Punkt direkt ab mit:`);
+        lines.push(`  peter check <ID> --by "${names[agent]}"`);
+        lines.push("");
+      }
+      const drifts = (r.concept_check?.drift_corrections || []).filter(d => d.status === "open");
+      if (drifts.length) {
+        lines.push("⚡ Konzept-Kurskorrektur:");
+        drifts.forEach(d => lines.push(`- [${d.id}] ${d.title} → ${d.recommendation}`));
+        lines.push("");
+      }
+      const blockers = (r.items || []).filter(i => i.severity === "blocker" && i.status === "open");
+      if (blockers.length) {
+        lines.push("🔴 Release-Blocker:");
+        blockers.forEach(b => lines.push(`- [${b.id}] ${b.title} (${b.location || "Code"})`));
+        lines.push("");
+      }
+      const unrund = (r.items || []).filter(i => i.severity === "unrund" && i.status === "open");
+      if (unrund.length) {
+        lines.push("🟡 Unrund / Entscheidungen:");
+        unrund.forEach(u => {
+          const mode = u.decision === "cut" ? `✂️ EINSPINNEN: ${u.option_cut || ""}`
+            : u.decision === "finish" ? `🛠️ FERTIGBAUEN: ${u.option_finish || ""}`
+            : `⏳ OFFEN: [A] ${u.option_finish || ""} | [B] ${u.option_cut || ""}`;
+          lines.push(`- [${u.id}] ${u.title} → ${mode}`);
+        });
+      }
+      return lines.join("\n");
+    }
+
+    async function copyText(txt, okMsg) {
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast(okMsg);
+      } catch (_) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain;charset=utf-8" }));
+        a.download = "peter-handoff.txt";
+        a.click();
+        toast("📄 Als Textdatei geladen");
+      }
+    }
+
+    // Event Listeners
+    document.getElementById("reportSelect").addEventListener("change", e => {
+      viewingArchiveId = e.target.value || null;
+      render();
+    });
+    document.getElementById("btnExitArchive").addEventListener("click", () => {
+      viewingArchiveId = null;
+      render();
+    });
+
+    document.getElementById("navTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".nav-btn");
+      if (!btn) return;
+      activeView = btn.dataset.view;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + activeView));
+    });
+
+    document.getElementById("sevFilters").addEventListener("click", e => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      activeSev = btn.dataset.sev;
+      document.querySelectorAll("#sevFilters .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      render();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    document.querySelectorAll(".cmd-row").forEach(row => {
+      row.addEventListener("click", () => copyText(row.dataset.copy, `⌨️ Befehl kopiert: ${row.dataset.copy}`));
+    });
+
+    // Handoff Modal
+    function openHandoffModal() {
+      document.getElementById("handoffPreview").textContent = buildAgentHandoff(selectedAgent);
+      document.getElementById("handoffModal").classList.add("open");
+    }
+    document.getElementById("btnOpenHandoffModal").addEventListener("click", openHandoffModal);
+    document.getElementById("btnOpenHandoff2").addEventListener("click", openHandoffModal);
+    document.getElementById("btnCloseHandoff").addEventListener("click", () => document.getElementById("handoffModal").classList.remove("open"));
+    document.getElementById("agentTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      selectedAgent = btn.dataset.agent;
+      document.querySelectorAll("#agentTabs .seg-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.getElementById("handoffPreview").textContent = buildAgentHandoff(selectedAgent);
+    });
+    document.getElementById("btnCopyModalHandoff").addEventListener("click", () => {
+      copyText(buildAgentHandoff(selectedAgent), `🤖 Auftrag für ${selectedAgent.toUpperCase()} kopiert!`);
+      document.getElementById("handoffModal").classList.remove("open");
+    });
+
+    // Easter Egg Modal
+    document.getElementById("brandEasterEgg").addEventListener("click", () => {
+      const m = computeMetrics(liveReport);
+      document.getElementById("easterStats").innerHTML = `
+        <div>• Einheit        : Friendly Neighborhood Release Ops</div>
+        <div>• Aktive App     : ${esc(liveReport.meta?.app_name || "-")}</div>
+        <div>• Netz-Stabilität: ${m.score} % (${m.pizzaTime ? "🍕 Joe's Pizza Ready" : "⚡ Tingle aktiv"})</div>
+        <div>• Web-Shooter    : peter · peter web · peter read · peter pizza</div>
+      `;
+      document.getElementById("easterModal").classList.add("open");
+    });
+    document.getElementById("btnCloseEaster").addEventListener("click", () => document.getElementById("easterModal").classList.remove("open"));
+    document.getElementById("btnOpenGlossary").addEventListener("click", () => document.getElementById("glossaryModal").classList.add("open"));
+    document.getElementById("btnCloseGlossary").addEventListener("click", () => document.getElementById("glossaryModal").classList.remove("open"));
+    document.querySelectorAll(".modal-backdrop").forEach(bd => {
+      bd.addEventListener("click", e => { if (e.target === bd) bd.classList.remove("open"); });
+    });
+
+    document.getElementById("btnCopyRelNotes").addEventListener("click", () => copyText(activeReport().update_info?.release_notes_draft || "", "📋 Store-Release-Notes kopiert"));
+    document.getElementById("btnPrintPdf").addEventListener("click", () => window.print());
+    document.getElementById("btnPrintPdf2").addEventListener("click", () => window.print());
+
+    document.getElementById("btnExportMd").addEventListener("click", () => {
+      if (LIVE_SYNC) { window.open("/api/export/md", "_blank"); return; }
+      copyText(buildAgentHandoff("universal"), "📝 Markdown in Zwischenablage kopiert");
+    });
+    document.getElementById("btnDlHandoff").addEventListener("click", () => {
+      if (LIVE_SYNC) { window.open(`/api/export/handoff?agent=${selectedAgent}`, "_blank"); return; }
+      copyText(buildAgentHandoff(selectedAgent), "🤖 Handoff kopiert");
+    });
+
+    document.getElementById("btnSnapshot").addEventListener("click", async () => {
+      toast("🗂️ Erstelle Snapshot & PDF…");
+      const res = await fetch("/api/snapshot", { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        historyEntries = data.history || historyEntries;
+        render();
+        toast("✅ Snapshot & PDF im Verlauf gespeichert");
+      }
+    });
+
+    // Theme
+    const savedTheme = localStorage.getItem("peter_theme_v13") || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    document.getElementById("btnTheme").textContent = savedTheme === "dark" ? "☀️" : "🌙";
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const nxt = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", nxt);
+      localStorage.setItem("peter_theme_v13", nxt);
+      document.getElementById("btnTheme").textContent = nxt === "dark" ? "☀️" : "🌙";
+    });
+
+    render();
+    if (LIVE_SYNC) {
+      pollLiveState();
+      setInterval(pollLiveState, 1500);
+    }
+  </script>
+</body>
+</html>

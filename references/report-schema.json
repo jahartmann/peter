@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Peter Release-Readiness Report v1.1",
+  "type": "object",
+  "required": ["meta", "profile", "scorecard", "questions", "concept_check", "items", "screenshots"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["schema_version", "app_name", "project_path", "created_at", "updated_at", "audit_mode", "target_stores"],
+      "properties": {
+        "schema_version": { "type": "string", "default": "1.2" },
+        "release_type": {
+          "type": "string",
+          "enum": ["initial", "update"],
+          "default": "initial",
+          "description": "initial = Erst-Release (v1.0), update = App-Update (vX.Y -> vX.Z)"
+        },
+        "base_version": { "type": "string", "description": "Previous released version/tag for updates, e.g. v1.3.0" },
+        "target_version": { "type": "string", "description": "Target version for this release/update, e.g. v1.4.0" },
+        "app_name": { "type": "string" },
+        "project_path": { "type": "string" },
+        "created_at": { "type": "string" },
+        "updated_at": { "type": "string" },
+        "agent": { "type": "string" },
+        "audit_mode": {
+          "type": "string",
+          "enum": ["live_verified", "partial_visual", "code_only"]
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["scan", "questions", "audit", "report", "ready"],
+          "default": "report"
+        },
+        "target_stores": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "detected_stack": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "iteration": { "type": "integer", "default": 1 }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "required": ["main_function", "other_features", "target_audience", "user_confirmed"],
+      "properties": {
+        "main_function": { "type": "string" },
+        "other_features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "status", "alignment"],
+            "properties": {
+              "name": { "type": "string" },
+              "description": { "type": "string" },
+              "status": { "type": "string", "enum": ["complete", "partial", "stub", "cut_for_v1"] },
+              "alignment": { "type": "string", "enum": ["core", "supporting", "drift"] }
+            }
+          }
+        },
+        "target_audience": { "type": "string" },
+        "user_confirmed": { "type": "boolean", "default": false },
+        "user_notes": { "type": "string" }
+      }
+    },
+    "scorecard": {
+      "type": "object",
+      "description": "Kompakter Einschätzungsbogen zur Produkt- und Release-Substanz",
+      "required": ["verdict", "ready_signal", "dimensions"],
+      "properties": {
+        "verdict": { "type": "string", "description": "Ehrliches Fazit in 2-3 klaren Sätzen ohne Schönreden" },
+        "ready_signal": {
+          "type": "string",
+          "enum": ["too_thin", "needs_work", "almost_ready", "ship_now"],
+          "default": "needs_work"
+        },
+        "dimensions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["key", "label", "score", "note"],
+            "properties": {
+              "key": { "type": "string" },
+              "label": { "type": "string" },
+              "score": { "type": "integer", "minimum": 1, "maximum": 5 },
+              "note": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "description": "Gezielte Rückfragen von Peter nach dem Steckbrief vor dem Großscan",
+      "items": {
+        "type": "object",
+        "required": ["id", "question", "status"],
+        "properties": {
+          "id": { "type": "string", "description": "e.g. Q-01" },
+          "question": { "type": "string" },
+          "context": { "type": "string" },
+          "suggested_options": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "answer": { "type": "string" },
+          "status": { "type": "string", "enum": ["open", "answered", "skipped"], "default": "open" }
+        }
+      }
+    },
+    "concept_check": {
+      "type": "object",
+      "required": ["aligned", "summary", "drift_corrections"],
+      "properties": {
+        "aligned": { "type": "boolean" },
+        "summary": { "type": "string" },
+        "drift_corrections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "title", "reason", "recommendation", "status"],
+            "properties": {
+              "id": { "type": "string" },
+              "title": { "type": "string" },
+              "reason": { "type": "string" },
+              "recommendation": { "type": "string" },
+              "location": { "type": "string" },
+              "status": { "type": "string", "enum": ["open", "done", "dismissed"], "default": "open" }
+            }
+          }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "category", "title", "description", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["blocker", "unrund", "later"] },
+          "category": { "type": "string", "enum": ["concept", "core_gap", "feature", "design", "store", "security"] },
+          "feature_area": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "location": { "type": "string" },
+          "easter_egg_tag": { "type": "string" },
+          "option_finish": { "type": "string" },
+          "option_cut": { "type": "string" },
+          "decision": {
+            "type": "string",
+            "enum": ["undecided", "finish", "cut", "park"],
+            "default": "undecided"
+          },
+          "status": { "type": "string", "enum": ["open", "done", "cut_done"], "default": "open" },
+          "resolved_by": { "type": "string", "description": "Optional note which session/commit resolved it" },
+          "screenshot_id": { "type": "string" }
+        }
+      }
+    },
+    "update_info": {
+      "type": "object",
+      "description": "Optional: Nur relevant im App-Update-Modus (release_type = update)",
+      "properties": {
+        "changed_summary": { "type": "string" },
+        "migration_risk": { "type": "string", "enum": ["none", "low", "medium", "high"], "default": "none" },
+        "migration_notes": { "type": "string" },
+        "version_bumped": { "type": "boolean" },
+        "release_notes_draft": { "type": "string" }
+      }
+    },
+    "screenshots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "path"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "path": { "type": "string" },
+          "platform": { "type": "string" },
+          "caption": { "type": "string" }
+        }
+      }
+    }
+  }
+}
