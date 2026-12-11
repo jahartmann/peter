@@ -26,15 +26,14 @@ That is what **Peter** is for (named after Peter Parker). It is a practical skil
 
 Peter does not rubber-stamp half-baked builds, and it does not drown you in wishlists either:
 
-1. **Project brief & targeted follow-up questions:** It reads your main goal, existing features, audience, and stack straight from the code. If anything important is unclear before the deep scan, it asks 2 to 4 short questions.
-2. **Compact 6-point scorecard:** Keeps the report short while scoring what matters: *core goal hit, own angle/hook, end-to-end feature depth, everyday UI polish, focus vs. bloat,* and *real store survival chances*.
-3. **Honest in both directions:**
-   - Side features that are too much for the current release get pushed to later updates (`v1.1+`) or cleanly hidden (`Web-wrap`).
-   - If the core itself is still too thin or lacks any own angle (building another to-do or timer app is completely fine as long as it brings its own twist), Peter tells you directly what is missing in the core.
-   - Once the app is genuinely round and good enough, Peter tells you clearly: **Stop tweaking, ship it.**
-4. **Tests the running app when possible:** Boots apps in the **iOS Simulator (`xcrun simctl`)**, as a macOS build, or in a **browser** to inspect real screens instead of only guessing from source files.
-5. **Works for initial releases and app updates:** Detects `git tag` and app versions automatically, checks data/schema migrations for existing users, and drafts clean Store Release Notes.
-6. **Two sessions side by side:** Leave `peter web` open in one window while a second coding session works through `.peter/HANDOFF.md`. When that agent runs `peter check B-01`, the item ticks off live in the browser.
+1. **Project brief & targeted follow-up questions:** Auto-detects whether your project is an **app or a game** (and initial release vs. update), reading main goal, features, audience, and stack from code. Asks 2 to 4 short questions only when genuinely needed.
+2. **Compact 6-point scorecard:** Scores *core goal / gameplay loop, own angle / content depth, contextual feature completeness, design & anti-slop, focus vs. bloat,* and *store survival chances*.
+3. **Contextual feature depth (never rigid):** Evaluates every feature based on what *this specific app or game* actually requires (e.g. full password lifecycle + account deletion for email auth, whereas an offline iOS game needs savegame integrity, auto-pause on phone calls/control center, and hardware mute switch respect).
+4. **iOS Game Readiness & Anti-Slop Design:**
+   - **For games:** Checks core loop feel (haptics, audio, hit feedback), Dynamic Island / safe areas, and warns honestly if content is still at tech-demo level (Apple Guideline 4.2 risk).
+   - **Against broken & AI-slop design:** Flags layout defects, poor contrast, random neon gradients, nested box clutter, or mismatched game assets in code and real simulator/browser screenshots.
+5. **Balanced in both directions:** Pushes premature bloat to `v1.1+` (`Web-wrap`), calls out under-built core features honestly, and tells you clearly when to stop tweaking and ship.
+6. **Initial releases, updates & dual-session live sync:** Checks `git tag` diffs, schema migrations, and Store Release Notes; ticks off items live in `peter web` when a second coding session runs `peter check B-01`.
 
 ---
 
@@ -67,7 +66,7 @@ For **Grok** or browser-only chats, use [`dist/peter-portable-prompt.md`](dist/p
 | **Copy handoff for a coding agent** | `peter handoff --agent claude --copy` *(also `codex`, `antigravity`, `grok`)* |
 | **Tick off a finished item** | `peter check B-01` |
 | **Save snapshot + PDF to history** | `peter snapshot --pdf` |
-| **Run with sample data** | `peter demo && peter web` *(update mode: `peter demo --update`)* |
+| **Run with sample data** | `peter demo && peter web` *(game: `peter demo --game` · update: `peter demo --update`)* |
 | **Update Peter** | `peter update` |
 | **Small Easter egg** | `peter pizza` |
 
@@ -86,6 +85,8 @@ Peter uses a few Spider-Man terms as shorthand labels across reports and the UI:
 | **⚡ Peter-Tingle** | Triggers when the app drifts away from its main goal, lacks core substance, or hits a hard store blocker. |
 | **📸 Bugle-Test** | Live runtime check with real screenshots from the iOS Simulator, macOS, or browser (inspired by the *Daily Bugle* demanding real photos instead of claims). |
 | **✂️ Web-wrap (`Einspinnen`)** | Cleanly hiding or feature-flagging a half-finished side feature for the current release so you can ship now. |
+| **🎨 Design-Slop** | Generic AI/template look (random neon gradients, triple-nested cards, clashing game assets vs. UI) or broken layouts. |
+| **📉 Too Thin (`Zu dünn`)** | Content or feature depth is not yet enough for real users or Apple Guideline 4.2 and needs to be built out before launch. |
 | **🚨 Mysterio Illusion** | UI looks finished on the surface, but is backed by a `TODO` alert, mock data, or test keys. |
 | **🕸️ Web Tear (`Riss im Netz`)** | Dead button, broken route, or infinite loading spinner without error handling. |
 | **🍕 Pizza Time** | 100% ready to ship: `0` blockers and `0` open decisions left. |

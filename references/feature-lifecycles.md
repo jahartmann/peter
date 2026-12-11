@@ -1,48 +1,54 @@
-# Feature-Lebenszyklen: Wann ist ein Feature wirklich „zu Ende gedacht“?
+# Kontextbezogene Funktions-Tiefe: Ist jede Funktion für DIESE App zu Ende gedacht?
 
-Nutze diese Referenz in **Phase 3**, um jedes *vorhandene* Feature der App auf echte Vollständigkeit zu prüfen.
-**Wichtig:** Prüfe immer nur Features, die in der App tatsächlich existieren – verlange niemals neue Features!
+**Goldene Regel:** Prüfe niemals starr nach einer dummen Abhak-Schablone, aber lass auch keine halben Sachen durchgehen!
+Miss jede Funktion immer am **konkreten Zweck dieser App oder dieses Spiels**:
+- Fordere **nichts**, was zum gewählten Konzept gar nicht gehört *(z. B. kein Passwort-Reset bei einer reinen Offline-App oder reinem „Sign in with Apple“)*.
+- Aber wenn eine Funktion eingebaut ist (oder für das Hauptziel zwingend gebraucht wird), muss sie **in allen für diese App nötigen Schritten komplett ausgebaut** sein. Ist eine Funktion inhaltlich zu mager, benenne konkret, was zum runden Ausbau noch fehlt.
 
 ---
 
-## 1. Authentifizierung & Accounts
-Falls die App Login / Registrierung / Benutzerkonten hat:
-- **Registrierung:** E-Mail-/Eingabevalidierung, klare Passwort-Richtlinie (sichtbar *vor* dem Absenden), doppelte Registrierung sauber abgefangen, Zustimmung zu AGB/Datenschutz.
-- **Anmeldung:** Fehlermeldungen verständlich (ohne Account-Enumeration-Leaks), „Angemeldet bleiben“ / Session-Persistenz, sicheres Speichern von Tokens (Keychain/Keystore/HttpOnly-Cookie – **nicht** `UserDefaults`/`localStorage` für Klartext-Passwörter).
-- **Passwort-Lebenszyklus (nur bei Passwort-Auth):** Passwort anzeigen/verbergen-Toggle, *Passwort vergessen*, *Passwort zurücksetzen* (echter Flow, kein Stub!), *Passwort ändern* in den Einstellungen.
-- **Social Login:** Wenn Drittanbieter-Login (Google, GitHub, Meta) auf iOS existiert → **Sign in with Apple** vorhanden? (Sonst Apple-Blocker!)
-- **Abmeldung & Austritt:** *Abmelden* löscht lokale Session/Caches sauber; **Account löschen** (inkl. Bestätigungsdialog + echter Datenlöschung – Pflicht im Apple App Store!).
+## Teil A: Die universelle 6-Fragen-Prüfung (für JEDE beliebige Funktion)
 
-## 2. CRUD & Nutzerdaten (Erstellen, Ansehen, Bearbeiten, Löschen)
-- **Erstellen:** Validierung, Schutz vor Doppel-Submit (Button disabled während Request), sinnvolle Defaults.
-- **Ansehen:** Leerzustand (Empty State beim allerersten Start), lange Texte/Namen brechen sauber um, Sortierung/Pagination oder stabiles Scrollen bei vielen Einträgen.
-- **Bearbeiten:** Abbrechen-Button mit Schutz vor versehentlichem Datenverlust („Ungesicherte Änderungen verwerfen?“).
-- **Löschen:** Sicherheitsabfrage oder Rückgängig-Snackbar (Undo); abhängige Referenzen sauber bereinigt.
-- **Persistenz:** Überleben Daten einen App-Neustart / Crash?
+Wende diese 6 Fragen auf jedes Feature im Projekt an – auch auf individuelle Spezialfunktionen, die in keiner Standardliste stehen:
 
-## 3. Onboarding & Erststart
-- Versteht ein neuer Nutzer in 10 Sekunden, was die App tut?
-- Keine Pflicht-Registrierung vor dem ersten Nutzen, falls die App auch lokal/als Gast funktioniert (Apple Guideline 5.1.1!).
-- Berechtigungen (Kamera, Push, Standort, Mikrofon) werden **erst im Kontext** angefragt, nicht als Wand direkt beim App-Start.
-- Wenn der Nutzer eine Berechtigung ablehnt: Freundlicher Fallback + direkter Link in die Systemeinstellungen.
+1. **Substanz & Ausbaugrad:** Liefert die Funktion wirklich den versprochenen Nutzen, oder ist sie nur ein dünnes Gerüst? *(Beispiel: Ein „Statistik“-Tab mit nur einer einzigen Zahl ist zu dünn – entweder sinnvoll ausbauen oder weglassen.)*
+2. **Einstieg & Vorbedingungen:** Weiß der Nutzer sofort, wie er startet? Werden fehlende Voraussetzungen (z. B. Berechtigung abgelehnt, kein Internet, leere Auswahl) sauber erklärt und abgefangen?
+3. **Kompletter Lebenszyklus & Rückwege:** Was man anlegt, startet, verbindet oder aktiviert, muss man im passenden Rahmen auch **ansehen, ändern/pausieren, abbrechen, rückgängig machen oder wieder löschen/trennen** können.
+4. **Rand- & Störfälle:** Was passiert bei `0` Einträgen, bei `500` Einträgen, bei sehr langem Text, bei Doppel-Klick, bei App-Wechsel mitten im Vorgang oder bei Verbindungsabbruch?
+5. **Feedback & Nachvollziehbarkeit:** Sieht der Nutzer jederzeit, ob gerade etwas lädt, geklappt hat oder fehlgeschlagen ist (inkl. verständlichem Grund + nächstem Schritt)?
+6. **Daten- & Sicherheits-Hygiene:** Gehen bei Absturz oder Zurück-Wischen ungesicherte Eingaben verloren? Liegen sensible Daten verschlüsselt am richtigen Ort?
 
-## 4. Zahlungen, Abos & Paywall (IAP / Stripe)
-- Klare Preis-, Laufzeit- und Kündigungsangaben *vor* dem Kauf.
-- **„Käufe wiederherstellen“ (Restore Purchases)** sichtbar & funktionsfähig (Apple-Pflicht!).
-- Ladezustand beim Kauf, Abbruch durch den Nutzer wird **nicht** als hässlicher Fehler angezeigt.
-- Sandbox-/Test-Keys nicht fälschlich in Produktion aktiv (und umgekehrt).
-- Link zu Nutzungsbedingungen (EULA) und Datenschutz direkt auf der Paywall.
+---
 
-## 5. Suche, Filter & Navigation
-- Kein Treffer → hilfreicher „Keine Ergebnisse“-Zustand + Filter-Reset-Button.
-- Tastatur lässt sich sauber schließen; Zurück-Navigation (Swipe-Back auf iOS, Hardware-Back auf Android, Browser-Back im Web) funktioniert ohne Endlosschleifen.
-- Deep-Links / unbekannte URLs (404-Seite im Web) sauber abgefangen.
+## Teil B: Konkrete Referenz-Muster (kontextabhängig anwenden!)
 
-## 6. Einstellungen, Profil & Rechtliches
-- Alle sichtbaren Menüpunkte tun wirklich etwas (keine leeren „Coming soon“-Buttons!).
-- Datenschutz, Impressum/Kontakt, Support-Möglichkeit (z. B. E-Mail/Feedback) und App-Version sichtbar.
-- Daten-Export / Backup, falls die App wertvolle Nutzerinhalte speichert.
+### 1. Login, Registrierung & Konten *(je nach gewählter Auth-Art!)*
+- **Bei E-Mail + Passwort:** Eingabevalidierung, sichtbare Passwort-Regeln *vor* dem Absenden, Passwort ein-/ausblenden, Session merken, *Passwort vergessen*, *Passwort zurücksetzen* (echter Flow!), *Passwort ändern* in den Einstellungen, sichere Token-Ablage (Keychain/HttpOnly statt Klartext-Storage), *Abmelden*, **Account + Daten komplett löschen**.
+- **Bei Magic Link / Einmal-Code (OTP):** Cooldown + „Code erneut senden“, klare Fehlermeldung bei abgelaufenem Code, automatisches Einfügen aus E-Mail/SMS (`textContentType = .oneTimeCode`), E-Mail-Adresse ändern können, Abmelden, **Account löschen**.
+- **Bei Social Login (Apple / Google):** Auf iOS zwingend *Sign in with Apple* dabei, Abbruch des System-Dialogs sauber ohne Fehlermeldung behandeln, Token-Widerruf beim **Account löschen** (Apple-Pflicht!).
+- **Ohne Konto (Lokale App / Offline-Spiel):** Keinen Login aufzwingen! Stattdessen prüfen: Wie sind lokale Daten vor Verlust geschützt (iCloud-Backup / Export / Savegame)?
 
-## 7. Netzwerk, Sync & Offline-Verhalten
-- Was passiert im Flugmodus / ohne Internet? Kein unendlicher Spinner, kein Absturz, sondern klarer Hinweis + Retry-Button.
-- Timeouts gesetzt; Fehler zeigen verständliche Sprache statt roher Stacktraces oder `HTTP 500`.
+### 2. Editoren, Eingabe, Medien & Kreations-Tools (Text, Audio, Foto, Canvas)
+- Schutz vor Datenverlust bei ungespeicherten Änderungen (Auto-Save oder Rückfrage vor dem Schließen).
+- Rückgängig / Wiederherstellen (Undo/Redo) oder sicheres Verwerfen bei komplexeren Bearbeitungen.
+- Berechtigungen (Kamera, Mikrofon, Fotos, Dateien) erst bei Bedarf anfragen + klarer Hinweis mit Einstellungs-Link, falls abgelehnt.
+- Große Dateien blockieren nicht den Hauptthread (Fortschrittsanzeige + Abbrechen-Möglichkeit).
+
+### 3. KI-, Analyse- & Generierungs-Funktionen
+- Ehrlicher Ladezustand mit Abbrechen-Button und vernünftigem Timeout (kein ewiges Hängen).
+- Leere, kaputte oder abgeschnittene Modell-Antworten sauber abfangen + Retry.
+- Kein API-Key im Client-Code! Rate-Limits / Kontingent-Grenzen verständlich kommunizieren.
+
+### 4. Timer, Hintergrund-Aufgaben, Push & Erinnerungen
+- Läuft ein aktiver Timer über echte Zeitstempel weiter, wenn die App in den Hintergrund geht oder das Gerät gesperrt wird (statt über `Timer.scheduledTimer` einzufrieren)?
+- Wenn Benachrichtigungen Teil des Nutzens sind: Was sieht der Nutzer, wenn er Push-Rechte abgelehnt hat?
+
+### 5. Käufe, Abos & Freischaltungen (IAP / Paywall)
+- Preis, Laufzeit und Kündigungshinweis klar vor dem Kauf; Datenschutz & Nutzungsbedingungen (EULA) direkt verlinkt.
+- **„Käufe wiederherstellen“** sichtbar und funktionsfähig; Kauf-Abbruch durch den Nutzer erzeugt keine Fehlermeldung.
+- Freigeschalteter Pro-Status bleibt auch offline erhalten.
+
+### 6. Listen, Suche, Filter, Einstellungen & Export
+- Keine toten Einstellungs-Zeilen oder „Coming soon“-Platzhalter.
+- Bei Suche/Filter: „Keine Treffer“-Zustand mit einem Klick zum Zurücksetzen der Filter.
+- Beim Löschen wichtiger Daten: Bestätigung oder sofortiges „Rückgängig“ (Undo).

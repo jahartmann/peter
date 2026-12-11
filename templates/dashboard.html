@@ -820,7 +820,7 @@
           <div class="brand-mark">🕷️</div>
           <div>
             <div class="brand-name">PETER</div>
-            <div class="brand-sub">RELEASE-CHECK · v1.4</div>
+            <div class="brand-sub">RELEASE-CHECK · v1.5</div>
           </div>
         </div>
         <button class="btn btn-sm" id="btnTheme" title="Darstellung wechseln">☀️</button>
@@ -1075,7 +1075,7 @@
 
       <footer class="footer-quote">
         <span id="parkerQuote">🕸️ „Große Features bringen große Wartungspflicht.“</span>
-        <span>🕷️ Peter v1.4 · Release- & Update-Check</span>
+        <span>🕷️ Peter v1.5 · Release- & Update-Check (Apps & Spiele)</span>
       </footer>
     </main>
   </div>
@@ -1116,6 +1116,8 @@
           <div><strong>⚡ Peter-Tingle:</strong> Schlägt an, wenn die App vom Hauptziel abdriftet, im Kern noch zu dünn ist oder ein Store-Blocker vorliegt.</div>
           <div><strong>📸 Bugle-Test:</strong> Echter Live-Test mit Screenshots aus Simulator oder Browser (der <em>Daily Bugle</em> will Fotos statt Behauptungen).</div>
           <div><strong>✂️ Einspinnen:</strong> Ein halbfertiges Nebenfeature für diesen Release sauber ausblenden, statt wochenlang weiterzubauen.</div>
+          <div><strong>🎨 Design-Slop:</strong> Typischer Generator-/Bastel-Look (willkürliche Neon-Verläufe, 3-fach verschachtelte Boxen, Stilbruch zwischen Spielwelt und Menü) oder kaputtes Layout.</div>
+          <div><strong>📉 Zu dünn:</strong> Inhalt oder Funktion reicht für echte Nutzer / Apple Guideline 4.2 noch nicht aus und muss vor dem Release substanziell ausgebaut werden.</div>
           <div><strong>🚨 Mysterio-Illusion:</strong> Sieht im UI fertig aus, dahinter steckt aber nur ein <code>TODO</code>-Alert, Mock-Daten oder ein Test-Key.</div>
           <div><strong>🕸️ Riss im Netz:</strong> Toter Button, kaputte Route oder Endlos-Spinner ohne Fehlerbehandlung.</div>
           <div><strong>🍕 Pizza Time:</strong> 100 % Store-Freigabe (0 Blocker und 0 offene Entscheidungen).</div>
@@ -1279,7 +1281,9 @@
         const [catTxt, catCls] = catMap[item.category] || [item.category || "FEATURE", ""];
         const easter = item.easter_egg_tag === "mysterio_illusion" ? "🚨 Mysterio-Illusion: "
           : item.easter_egg_tag === "web_tear" ? "🕸️ Riss im Netz: "
-          : item.easter_egg_tag === "store_gate" ? "🏪 Store-Gate: " : "";
+          : item.easter_egg_tag === "store_gate" ? "🏪 Store-Gate: "
+          : item.easter_egg_tag === "slop_alert" ? "🎨 Design-Slop: "
+          : item.easter_egg_tag === "thin_content" ? "📉 Zu dünn: " : "";
 
         const decHtml = !isArchive && item.severity === "unrund" && (item.option_finish || item.option_cut)
           ? `<div class="dec-grid">
@@ -1370,10 +1374,11 @@
       // Header & Stepper
       document.getElementById("appName").textContent = meta.app_name || "App";
       const relTag = document.getElementById("releaseTag");
+      const kindPrefix = meta.app_kind === "game" ? "🎮 SPIEL · " : (meta.app_kind === "hybrid" ? "🎮 HYBRID · " : "");
       if (meta.release_type === "update") {
-        relTag.textContent = `🔄 UPDATE ${meta.base_version || "alt"} → ${meta.target_version || "neu"}`;
+        relTag.textContent = `${kindPrefix}🔄 UPDATE ${meta.base_version || "alt"} → ${meta.target_version || "neu"}`;
       } else {
-        relTag.textContent = `🆕 ERST-RELEASE ${meta.target_version || "v1.0"}`;
+        relTag.textContent = `${kindPrefix}🆕 ERST-RELEASE ${meta.target_version || "v1.0"}`;
       }
       const modeMap = { live_verified: ["📸 LIVE-GEPRÜFT", "badge-green"], partial_visual: ["📸 TEIL-VISUELL", "badge-amber"], code_only: ["🧪 CODE-CHECK", ""] };
       const [mLbl, mCls] = modeMap[meta.audit_mode] || modeMap.code_only;

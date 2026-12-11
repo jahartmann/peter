@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import unquote
 
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = SCRIPT_DIR.parent
 TEMPLATE_PATH = SKILL_ROOT / "templates" / "dashboard.html"
@@ -274,6 +274,8 @@ def easter_egg_prefix(tag: Optional[str]) -> str:
         "mysterio_illusion": "🚨 Mysterio-Illusion: ",
         "web_tear": "🕸️ Riss im Netz: ",
         "store_gate": "🏪 Store-Gate: ",
+        "slop_alert": "🎨 Design-Slop: ",
+        "thin_content": "📉 Zu dünn: ",
     }.get(tag or "", "")
 
 
@@ -306,10 +308,11 @@ def render_hud(report: Dict[str, Any], history_count: int = 0, use_color: bool =
     stores = ", ".join(meta.get("target_stores", [])) or "Universal"
     badge = audit_mode_badge(meta.get("audit_mode", "code_only"))
     rel_type = meta.get("release_type", "initial")
+    kind_icon = "🎮 " if meta.get("app_kind") in ("game", "hybrid") else ""
     if rel_type == "update":
-        rel_tag = f"🔄 UPDATE {meta.get('base_version') or 'alt'}→{meta.get('target_version') or 'neu'}"
+        rel_tag = f"{kind_icon}🔄 UPDATE {meta.get('base_version') or 'alt'}→{meta.get('target_version') or 'neu'}"
     else:
-        rel_tag = f"🆕 RELEASE {meta.get('target_version') or 'v1.0'}"
+        rel_tag = f"{kind_icon}🆕 RELEASE {meta.get('target_version') or 'v1.0'}"
 
     border_col = Ansi.GREEN if m["pizza_time"] else Ansi.RED
     b_top = paint(f"╭{'─' * W}╮", border_col, use_color)
@@ -993,7 +996,24 @@ def detect_release_context(project_dir: Path) -> Dict[str, Any]:
     if not latest_tag and detected_version and not detected_version.startswith(("0.", "1.0")):
         suggested_mode = "update"
 
+    # Auto-detect game frameworks (SpriteKit, SceneKit, RealityKit, Unity, Godot, Phaser, Pixi, Three, Bevy)
+    detected_kind = "app"
+    game_markers = ("SpriteKit", "SceneKit", "GameplayKit", "GameKit", "phaser", "pixi.js", "godot", "UnityEngine", "bevy")
+    if (project_dir / "project.godot").exists() or (project_dir / "ProjectSettings" / "ProjectVersion.txt").exists():
+        detected_kind = "game"
+    else:
+        sample_files = list(project_dir.glob("package.json")) + list(project_dir.glob("Cargo.toml")) + list(project_dir.rglob("*.swift"))[:25]
+        for sf in sample_files:
+            try:
+                txt = sf.read_text(encoding="utf-8", errors="ignore")
+                if any(gm in txt for gm in game_markers):
+                    detected_kind = "game"
+                    break
+            except Exception:
+                pass
+
     return {
+        "detected_kind": detected_kind,
         "suggested_mode": suggested_mode,
         "latest_tag": latest_tag,
         "detected_version": detected_version,
@@ -1001,10 +1021,167 @@ def detect_release_context(project_dir: Path) -> Dict[str, Any]:
     }
 
 
-def create_demo_report(project_dir: Path, update_mode: bool = False) -> Dict[str, Any]:
+def create_game_demo_report(project_dir: Path) -> Dict[str, Any]:
+    return {
+        "meta": {
+            "schema_version": "1.5",
+            "app_kind": "game",
+            "release_type": "initial",
+            "base_version": "",
+            "target_version": "v1.0.0",
+            "app_name": "SkyHopper",
+            "project_path": str(project_dir),
+            "created_at": now_iso(),
+            "updated_at": now_iso(),
+            "agent": "Peter CLI",
+            "audit_mode": "live_verified",
+            "phase": "report",
+            "target_stores": ["iOS App Store"],
+            "detected_stack": ["Swift", "SpriteKit", "GameKit", "CoreHaptics"],
+            "iteration": 1,
+        },
+        "profile": {
+            "main_function": "Vertikaler One-Thumb-Arcade-Climber mit Greifhaken-Physik für kurze Runden.",
+            "other_features": [
+                {"name": "Greifhaken-Core-Loop", "description": "Schwung-Physik & Kollisionen mit 60 fps", "status": "complete", "alignment": "core"},
+                {"name": "Wellen- & Biom-Generator", "description": "Aktuell nur 1 Hintergrund und 2 Gegner-Typen ohne Steigerung", "status": "partial", "alignment": "core"},
+                {"name": "iOS Pause- & Audio-Session", "description": "Hintergrund-Pause & Stummschalter-Handling", "status": "partial", "alignment": "supporting"},
+                {"name": " Globaler Clan-Shop", "description": "Angefangenes Echtgeld-/Clan-Menü ohne Funktion", "status": "stub", "alignment": "drift"},
+            ],
+            "target_audience": "Mobile-Arcade-Spieler auf dem iPhone (kurze Sessions zwischendurch).",
+            "user_confirmed": True,
+            "user_notes": "Soll ein ehrliches kleines Premium-/Highscore-Spiel für iOS werden.",
+        },
+        "scorecard": {
+            "ready_signal": "needs_work",
+            "verdict": "Die Greifhaken-Physik macht in den ersten 45 Sekunden richtig Spaß, aber danach wiederholt sich alles sofort: Mit nur zwei Hindernissen ist das aktuell noch eher eine Tech-Demo (Risiko für Apple Guideline 4.2). Zudem überlappt die Lebensanzeige mit der Dynamic Island und die bunten Neon-Menübuttons beißen sich mit der Pixel-Optik.",
+            "dimensions": [
+                {"key": "core_value", "label": "Core-Loop & Spielspaß", "score": 4, "note": "Greifhaken-Schwung fühlt sich direkt und griffig an."},
+                {"key": "uniqueness", "label": "Inhalt & Umfang", "score": 2, "note": "Nach 90 Sekunden hat man alles gesehen. Mindestens 2 weitere Stufen/Gefahren nötig."},
+                {"key": "completeness", "label": "iOS-Lebenszyklus", "score": 2, "note": "Spiel läuft bei Control-Center-Wisch weiter; würgt Spotify im Hintergrund ab."},
+                {"key": "ux_polish", "label": "Grafik, UI & Anti-Slop", "score": 2, "note": "Stilbruch: Pixel-Art-Welt, aber generische Lila-Neon-Verlaufsbuttons im Hauptmenü."},
+                {"key": "scope_focus", "label": "Fokus statt Ballast", "score": 3, "note": "Angefangener Clan-Shop passt nicht und hält nur auf."},
+                {"key": "store_survival", "label": "Store-Chancen (4.2)", "score": 2, "note": "Zu wenig Spieltiefe + Dynamic-Island-Überlappung gefährden das Apple Review."},
+            ],
+        },
+        "questions": [
+            {
+                "id": "Q-01",
+                "question": "Soll der Highscore rein lokal gespeichert werden oder über Apple Game Center laufen?",
+                "context": "GameKit ist importiert, aber noch kein Leaderboard konfiguriert.",
+                "suggested_options": ["Game Center aktivieren", "Für v1.0 nur lokaler Highscore"],
+                "answer": "",
+                "status": "open",
+            }
+        ],
+        "concept_check": {
+            "aligned": False,
+            "summary": "Der Greifhaken-Kern trägt, aber der angefangene Clan-Shop lenkt vom schnellen Highscore-Prinzip ab, während im eigentlichen Spielverlauf noch Abwechslung fehlt.",
+            "drift_corrections": [
+                {
+                    "id": "K-01",
+                    "title": "„Clan-Shop“-Button im Hauptmenü entfernen",
+                    "reason": "Kein Backend, passt nicht zum Solo-Highscore-Spiel.",
+                    "recommendation": "✂️ Button & leere Scene für v1.0 komplett einspinnen.",
+                    "location": "Scenes/MenuScene.swift:74",
+                    "status": "open",
+                }
+            ],
+        },
+        "items": [
+            {
+                "id": "B-01",
+                "severity": "blocker",
+                "category": "core_gap",
+                "feature_area": "Spielinhalt",
+                "title": "Umfang noch auf Tech-Demo-Niveau (Apple Guideline 4.2 Risiko)",
+                "description": "Ab Meter 300 spawnen immer dieselben 2 Plattformen ohne Temposteigerung oder neue Mechanik.",
+                "location": "Systems/LevelSpawner.swift:51",
+                "easter_egg_tag": "thin_content",
+                "option_finish": "3 Höhen-Zonen (Wind, bröckelnde Anker, Tempo-Anstieg) + Haptik bei Kombo-Treffern ergänzen.",
+                "option_cut": "",
+                "decision": "finish",
+                "status": "open",
+            },
+            {
+                "id": "B-02",
+                "severity": "blocker",
+                "category": "feature",
+                "feature_area": "iOS-Lebenszyklus",
+                "title": "Kein Auto-Pause bei Anruf / Control-Center-Swipe",
+                "description": "Die PhysicsWorld läuft weiter, wenn `scenePhase` auf `.inactive` wechselt. Der Spieler stirbt im Hintergrund.",
+                "location": "App/GameViewContainer.swift:28",
+                "easter_egg_tag": "web_tear",
+                "option_finish": "Bei `willResignActive` / `.inactive` sofort `scene.isPaused = true` + Pause-Overlay öffnen.",
+                "option_cut": "",
+                "decision": "finish",
+                "status": "open",
+            },
+            {
+                "id": "B-03",
+                "severity": "blocker",
+                "category": "design",
+                "feature_area": "HUD & Safe Area",
+                "title": "Herzen und Pause-Button liegen unter der Dynamic Island",
+                "description": "Feste Y-Koordinate am oberen Rand statt `view.safeAreaInsets.top`.",
+                "location": "Scenes/HUDNode.swift:19",
+                "easter_egg_tag": "",
+                "option_finish": "HUD-Anker dynamisch an `safeAreaInsets.top + 8pt` ausrichten.",
+                "option_cut": "",
+                "decision": "finish",
+                "status": "open",
+            },
+            {
+                "id": "U-01",
+                "severity": "unrund",
+                "category": "design",
+                "feature_area": "Menü-Design",
+                "title": "Stilbruch: Generische KI-Neon-Verlaufsbuttons über Pixel-Art-Hintergrund",
+                "description": "Das Hauptmenü nutzt abgerundete Lila-Cyan-Gradient-Boxen mit Emojis, die völlig fremd zur Pixel-Spielwelt wirken.",
+                "location": "Views/MainMenuOverlay.swift:41",
+                "easter_egg_tag": "slop_alert",
+                "option_finish": "Buttons in derselben klaren Pixel-/Retro-Palette und Schrift wie das HUD gestalten.",
+                "option_cut": "Überflüssiges SwiftUI-Overlay entfernen und direkt per Tap in der Spielszene starten.",
+                "decision": "finish",
+                "status": "open",
+            },
+            {
+                "id": "U-02",
+                "severity": "unrund",
+                "category": "feature",
+                "feature_area": "iOS-Audio",
+                "title": "Spiel stoppt laufende Hintergrundmusik (Spotify/Podcasts) und ignoriert Stummschalter",
+                "description": "`AVAudioSession` steht auf `.playback` statt `.ambient`.",
+                "location": "Audio/SoundManager.swift:14",
+                "easter_egg_tag": "",
+                "option_finish": "Auf `.ambient` umstellen + getrennte Mute-Toggles für SFX & Musik ins Pause-Menü.",
+                "option_cut": "Hintergrundmusik für v1.0 weglassen und nur dezente SFX über `.ambient` abspielen.",
+                "decision": "finish",
+                "status": "open",
+            },
+            {
+                "id": "S-01",
+                "severity": "later",
+                "category": "feature",
+                "feature_area": "Meta-Game",
+                "title": "Freischaltbare Charakter-Skins & Daily Challenge",
+                "description": "Gutes Futter für Update v1.1, sobald der Kern-Climber im Store steht.",
+                "location": "",
+                "decision": "park",
+                "status": "open",
+            },
+        ],
+        "screenshots": [],
+    }
+
+
+def create_demo_report(project_dir: Path, update_mode: bool = False, game_mode: bool = False) -> Dict[str, Any]:
+    if game_mode:
+        return create_game_demo_report(project_dir)
     report: Dict[str, Any] = {
         "meta": {
-            "schema_version": "1.2",
+            "schema_version": "1.5",
+            "app_kind": "app",
             "release_type": "update" if update_mode else "initial",
             "base_version": "v1.3.0" if update_mode else "",
             "target_version": "v1.4.0" if update_mode else "v1.0.0",
@@ -1039,7 +1216,7 @@ def create_demo_report(project_dir: Path, update_mode: bool = False) -> Dict[str
                 {"key": "core_value", "label": "Hauptziel & Nutzen", "score": 4, "note": "Timer-Kern, Pausen und Live Activity sitzen stabil."},
                 {"key": "uniqueness", "label": "Eigener Ansatz", "score": 2, "note": "Der Tagesziel-Abgleich fehlt noch, aktuell zu nah an Standard-Timern."},
                 {"key": "completeness", "label": "Zu Ende gedacht", "score": 2, "note": "Login existiert, aber Account-Löschung und Sync-Timeout fehlen."},
-                {"key": "ux_polish", "label": "UI & Bedienung", "score": 3, "note": "Aufgeräumt, aber leerer Statistik-Start und schwacher Dark-Mode-Kontrast."},
+                {"key": "ux_polish", "label": "Design & Anti-Slop", "score": 3, "note": "Ruhiger Kern, aber leerer Statistik-Start und überladene Neon-Paywall-Karte."},
                 {"key": "scope_focus", "label": "Fokus statt Ballast", "score": 3, "note": "Angefangener Team-Chat passt nicht zum Solo-Fokus und kostet nur Zeit."},
                 {"key": "store_survival", "label": "Store-Chancen", "score": 2, "note": "Scheitert im Apple Review aktuell sicher an fehlender Account-Löschung."},
             ],
@@ -1138,13 +1315,13 @@ def create_demo_report(project_dir: Path, update_mode: bool = False) -> Dict[str
                 "id": "U-02",
                 "severity": "unrund",
                 "category": "design",
-                "feature_area": "Dark Mode",
-                "title": "Sekundärtext in Timer-Cards im Dark Mode zu kontrastarm",
-                "description": "Hartcodiertes #444444 auf #1C1C1E unterschreitet WCAG AA.",
+                "feature_area": "Design & Kontrast",
+                "title": "Pro-Banner nutzt grellen Lila-Cyan-Verlauf + kaum lesbaren Dark-Mode-Text",
+                "description": "Das Upgrade-Banner wirkt wie ein generisches KI-Template mit 3 Rahmen ineinander, während Sekundärtext (#444) auf #1C1C1E absäuft.",
                 "location": "Sources/DesignSystem/CardModifier.swift:19",
-                "easter_egg_tag": "",
-                "option_finish": "Auf semantisches `.secondary` umstellen (~5 Min).",
-                "option_cut": "Dark Mode für v1.0 per `.preferredColorScheme(.light)` sperren.",
+                "easter_egg_tag": "slop_alert",
+                "option_finish": "Verlaufs-Slop durch ruhige System-Oberfläche + semantisches `.secondary` ersetzen (~10 Min).",
+                "option_cut": "Pro-Banner für v1.0 komplett ausblenden.",
                 "decision": "undecided",
                 "status": "open",
             },
@@ -1493,11 +1670,12 @@ def run_tui(project_dir: Path) -> int:
             print(paint("│", Ansi.RED) + pad_box_line(paint(" ⚡ Noch kein .peter/report.json in diesem Ordner gefunden.", Ansi.YELLOW), 74) + paint("│", Ansi.RED))
             print(paint(f"╰{'─' * 74}╯", Ansi.RED))
             menu = [
-                ("demo_init", "🎭  Demo-Bericht laden (Erst-Release v1.0)"),
+                ("demo_init", "📱  Demo-Bericht laden (App · Erst-Release v1.0)"),
+                ("demo_game", "🎮  Demo-Bericht laden (iOS-Spiel · SpriteKit)"),
                 ("demo_upd", "🔄  Demo-Bericht laden (App-Update v1.3 → v1.4)"),
                 ("init", "🕸️  Leeren Peter-Report für dieses Projekt initialisieren"),
                 ("update", "⬆️  Peter auf neueste GitHub-Version updaten"),
-                ("pizza", "🍕  Parker Ops & Spider-Sense Diagnose"),
+                ("pizza", "🍕  Parker Ops & Begriffe"),
                 ("quit", "🚪  Beenden"),
             ]
 
@@ -1574,9 +1752,9 @@ def run_tui(project_dir: Path) -> int:
             print("")
             print(paint("  [Beliebige Taste drücken für Rückkehr]", Ansi.BOLD + Ansi.CYAN))
             read_key()
-        elif action in ("demo_init", "demo_upd"):
+        elif action in ("demo_init", "demo_upd", "demo_game"):
             ensure_peter_dir(project_dir)
-            d = create_demo_report(project_dir, update_mode=(action == "demo_upd"))
+            d = create_demo_report(project_dir, update_mode=(action == "demo_upd"), game_mode=(action == "demo_game"))
             save_report(project_dir, d, sync_exports=True)
             build_ui(project_dir, live_sync=False)
             status_flash = "Demo-Bericht angelegt – du kannst ihn jetzt lesen oder im Webview öffnen!"
@@ -1660,6 +1838,7 @@ def main() -> int:
 
     p_demo = sub.add_parser("demo", help="Erzeugt Demo-Report inkl. Verlauf, HANDOFF.md, UI & MD")
     p_demo.add_argument("--update", action="store_true", help="Demo im App-Update-Modus (v1.3 → v1.4)")
+    p_demo.add_argument("--game", action="store_true", help="Demo für ein iOS-Spiel (SpriteKit)")
 
     sub.add_parser("clean", help="Entfernt .peter/ sauber")
 
@@ -1744,11 +1923,10 @@ def main() -> int:
 
         if cmd == "demo":
             ensure_peter_dir(project_dir)
-            demo_data = create_demo_report(project_dir, update_mode=args.update)
+            demo_data = create_demo_report(project_dir, update_mode=args.update, game_mode=args.game)
             save_report(project_dir, demo_data, sync_exports=True)
             if not load_history(project_dir):
-                # Also write physical snapshot JSONs so history viewer can inspect them!
-                iter1 = create_demo_report(project_dir, update_mode=args.update)
+                iter1 = create_demo_report(project_dir, update_mode=args.update, game_mode=args.game)
                 iter1["meta"]["iteration"] = 1
                 for it in iter1["items"]:
                     if it["id"] == "B-02":

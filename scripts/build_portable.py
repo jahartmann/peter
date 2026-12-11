@@ -21,8 +21,9 @@ def main() -> int:
     DIST.mkdir(parents=True, exist_ok=True)
     skill_body = strip_frontmatter((ROOT / "SKILL.md").read_text(encoding="utf-8"))
     ref_files = [
-        ("Feature-Lebenszyklen", ROOT / "references" / "feature-lifecycles.md"),
-        ("Design & UX", ROOT / "references" / "design-ux-checklist.md"),
+        ("Feature-Lebenszyklen (Kontextbezogen)", ROOT / "references" / "feature-lifecycles.md"),
+        ("Design, UX & Anti-Slop", ROOT / "references" / "design-ux-checklist.md"),
+        ("Spiele-Prüfkatalog (iOS & Cross-Platform)", ROOT / "references" / "game-readiness.md"),
         ("Apple App Store & macOS", ROOT / "references" / "store-rules-apple.md"),
         ("Universelle Store-Regeln", ROOT / "references" / "store-rules-universal.md"),
         ("App-Update-Prüfkatalog", ROOT / "references" / "update-checks.md"),

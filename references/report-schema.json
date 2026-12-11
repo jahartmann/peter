@@ -8,7 +8,13 @@
       "type": "object",
       "required": ["schema_version", "app_name", "project_path", "created_at", "updated_at", "audit_mode", "target_stores"],
       "properties": {
-        "schema_version": { "type": "string", "default": "1.2" },
+        "schema_version": { "type": "string", "default": "1.5" },
+        "app_kind": {
+          "type": "string",
+          "enum": ["app", "game", "hybrid"],
+          "default": "app",
+          "description": "app = klassische Anwendung, game = Spiel, hybrid = App mit starken Spielmechaniken"
+        },
         "release_type": {
           "type": "string",
           "enum": ["initial", "update"],
@@ -146,7 +152,10 @@
           "title": { "type": "string" },
           "description": { "type": "string" },
           "location": { "type": "string" },
-          "easter_egg_tag": { "type": "string" },
+          "easter_egg_tag": {
+            "type": "string",
+            "description": "Optional: mysterio_illusion, web_tear, store_gate, slop_alert, thin_content"
+          },
           "option_finish": { "type": "string" },
           "option_cut": { "type": "string" },
           "decision": {
